@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hubble Expansion — Explore & Measure</title>
+<style>
+:root{color-scheme:dark;--bg:#080e1c;--panel:#111c30;--line:#2a3b55;--text:#edf3fc;--muted:#aabbcf;--blue:#8cbaff;--gold:#ffd184;--mint:#83dfce}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,-apple-system,Segoe UI,Arial,sans-serif}button,input,select{font:inherit}button,select{min-height:40px;border:1px solid var(--line);border-radius:9px;background:#1a2941;color:var(--text);padding:8px 12px}button{cursor:pointer;font-weight:600}button:hover{background:#253b5b;border-color:#7795b6}button:disabled{opacity:.45;cursor:default}button.primary{background:#a5c9ff;color:#102039;border-color:#a5c9ff}button[aria-pressed="true"]{border-color:var(--mint);background:#183b3d;color:#b6f6e8}:focus-visible{outline:3px solid var(--gold);outline-offset:3px}input[type=range]{width:100%;accent-color:var(--blue);margin:9px 0;min-height:24px}input[type=checkbox]{accent-color:var(--mint);width:17px;height:17px;flex:none}select{max-width:100%;width:100%}h1,h2,h3,p{margin:0}h1{font-size:clamp(22px,3vw,30px);letter-spacing:-.6px}h2{font-size:16px}h3{font-size:14px}.eyebrow{color:var(--mint);text-transform:uppercase;letter-spacing:2px;font-size:11px;font-weight:700}.page{max-width:1660px;margin:auto;padding:22px}.masthead{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:18px}.masthead p{color:var(--muted);margin-top:4px}.badge{border:1px solid var(--line);border-radius:30px;padding:6px 12px;color:var(--muted);white-space:nowrap;font-size:12px}.workspace{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}.main{min-width:0;display:grid;gap:16px}.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}.bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line)}.bar h2{font-size:15px}.row,.buttons{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.row.between{justify-content:space-between}.buttons button{flex:none}.compact{min-height:34px;padding:5px 10px;font-size:12px}.scene{position:relative;height:clamp(330px,48vh,580px);background:#080f20}canvas{display:block;width:100%;height:100%}#space{touch-action:none;cursor:crosshair}#plot{touch-action:pan-y;cursor:crosshair}.scene-footer{padding:11px 16px;border-top:1px solid var(--line);display:flex;gap:8px 18px;justify-content:space-between;flex-wrap:wrap;font-size:12px;color:var(--muted)}.scene-footer strong{color:var(--text)}.plot-wrap{height:245px;background:#0e182a}.plot-note{color:var(--muted);font-size:12px;padding:0 16px 12px}.sidebar{display:grid;gap:14px}.panel{padding:16px}.panel h2{margin-bottom:12px}.field{margin:14px 0 3px}.field label{font-size:13px}.value{font-variant-numeric:tabular-nums;color:var(--mint);font-size:13px}.help{color:var(--muted);font-size:12px;line-height:1.55}.help.space{margin-top:10px}.check{display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer}.check-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.metrics{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0}.metric{background:#0b1526;border:1px solid #22344d;border-radius:9px;padding:10px}.metric dt{font-size:11px;color:var(--muted)}.metric dd{font-size:20px;font-variant-numeric:tabular-nums;margin:2px 0 0}.metric dd small{font-size:11px;color:var(--muted)}.target-name{color:var(--gold)}.observer-name{color:var(--mint)}.subline{color:var(--muted);font-size:12px;margin:8px 0}.wide{width:100%}.guide{padding:16px}.guide-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 16px}.guide-tabs button{text-align:left;padding:10px;font-size:12px}.guide-tabs span{display:block;color:var(--muted);font-weight:400;margin-top:2px}.guide-content{border-left:3px solid var(--mint);padding-left:14px}.guide-content h3{margin-bottom:6px}.guide-content p{color:#c4d2e4;margin:8px 0}.guide-content .buttons{margin:12px 0}#answer{background:#0a2028;border:1px solid #284c52;padding:12px;border-radius:9px;margin-top:12px;color:#cfede7}details{border-top:1px solid var(--line);padding-top:12px;margin-top:14px}summary{cursor:pointer;color:var(--blue);font-weight:600;min-height:32px}details p{margin:8px 0;color:var(--muted);font-size:12px}details ul{padding-left:18px;color:var(--muted);font-size:12px}.status{display:inline-flex;gap:6px;align-items:center;color:var(--muted);font-size:12px}.dot{width:6px;height:6px;background:var(--mint);border-radius:50%}.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}[hidden]{display:none!important}.legend-key{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;background:var(--gold)}.observer-key{background:var(--mint)}.tickhint{color:var(--blue)}.footer{margin:16px 2px;color:var(--muted);font-size:12px}kbd{font:11px ui-monospace,monospace;border:1px solid var(--line);border-radius:4px;padding:1px 4px}
+@media(max-width:1050px){.workspace{grid-template-columns:1fr}.main,.sidebar{display:contents}.main>section:nth-child(1){order:1}.sidebar>section:nth-child(1){order:2}.sidebar>section:nth-child(2){order:3}.main>section:nth-child(2){order:4}.main>section:nth-child(3){order:5}.sidebar>section:nth-child(3){order:6}.scene{height:440px}}
+@media(max-width:600px){.page{padding:12px}.masthead{align-items:flex-start}.masthead .badge{display:none}.sidebar{grid-template-columns:1fr}.scene{height:360px}.bar{padding:10px}.scene-footer{padding:10px}.guide-tabs{grid-template-columns:1fr}.guide-tabs span{display:inline;margin-left:6px}.plot-wrap{height:250px}.bar .buttons{gap:5px}.compact{min-height:38px}.panel{padding:14px}.masthead p{font-size:12px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="page">
+<header class="masthead"><div><div class="eyebrow">A small universe to explore</div><h1>Hubble Expansion</h1><p>Change your viewpoint. Measure the motion. Discover the relationship.</p></div><div class="badge">Illustrative model · works offline</div></header>
+<div class="workspace">
+<main class="main">
+<section class="card" aria-labelledby="sceneTitle">
+<div class="bar"><div><h2 id="sceneTitle">View from <span id="observerLabel" class="observer-name">A</span></h2><span id="cameraStatus" class="status">Fixed zoom</span></div><div class="buttons"><button id="fitBtn" class="compact">Fit view</button><button id="followBtn" class="compact" aria-pressed="false">Follow field</button><button id="zoomOut" class="compact" aria-label="Zoom out">−</button><button id="zoomIn" class="compact" aria-label="Zoom in">+</button><button id="homeBtn" class="compact">Centre view</button></div></div>
+<div class="scene"><canvas id="space" tabindex="0" role="img" aria-label="Expanding galaxy field. Select a target with a tap or the target selector. Use Observe from target to change viewpoint." aria-describedby="sceneHelp"></canvas></div>
+<div class="scene-footer" id="sceneHelp"><span>Tap a galaxy to <strong>measure</strong> · drag to pan · scroll or pinch to zoom</span><span><i class="legend-key observer-key"></i>Observer &nbsp; <i class="legend-key"></i>Target · icons not to scale</span></div>
+<div class="bar"><div class="row"><span class="help">Observe from</span><button class="compact observer-btn" data-observer="0" aria-pressed="true">A</button><button class="compact observer-btn" data-observer="1" aria-pressed="false">B</button><button class="compact observer-btn" data-observer="2" aria-pressed="false">C</button></div><span class="value" id="scaleReadout">a = 1.000</span></div>
+</section>
+<section class="card" aria-labelledby="plotTitle"><div class="bar"><h2 id="plotTitle">Distance & radial velocity</h2><div class="row"><label class="check"><input type="checkbox" id="lockAxes">Lock axes</label><button class="compact" id="fitGraph">Fit graph</button></div></div><div class="plot-wrap"><canvas id="plot" role="img" aria-label="Hubble diagram. Points represent galaxies; the gold point is the selected target. Use the target selector for keyboard access." aria-describedby="graphNote"></canvas></div><div id="graphNote" class="plot-note"></div></section>
+<section class="card guide" aria-labelledby="guideTitle"><div class="row between"><h2 id="guideTitle">Try an investigation</h2><span class="help">Predict → measure → explain</span></div><div class="guide-tabs"><button data-guide="0" aria-pressed="true">01 · Twice as far<span>Compare B and C</span></button><button data-guide="1" aria-pressed="false">02 · A new observer<span>Look from A, B and C</span></button><button data-guide="2" aria-pressed="false">03 · Change H<span>Compare the gradients</span></button></div><div class="guide-content"><h3 id="guideHeading"></h3><p id="guideQuestion"></p><p id="guideTask" class="help"></p><div class="buttons" id="guideActions"></div><div class="buttons"><button class="compact" id="setupGuide">Set up investigation</button><button class="compact" id="reveal">Show explanation</button></div><div id="answer" hidden></div></div></section>
+</main>
+<aside class="sidebar">
+<section class="card panel"><div class="row between"><h2>Time & expansion</h2><span class="status" id="playStatus">Paused</span></div><div class="buttons"><button class="primary" id="playBtn">Play</button><button id="resetBtn">Reset time</button></div><div class="field row between"><label for="timeSlider">Model time</label><output id="timeVal" class="value" for="timeSlider"></output></div><input id="timeSlider" type="range" min="-2.5" max="2.5" step="0.001" value="0"><div class="help" id="durationNote">30 seconds from t = 0 at normal speed.</div><div class="field row between"><label for="speedSlider">Playback speed</label><output id="speedVal" class="value" for="speedSlider"></output></div><input id="speedSlider" type="range" min="-1" max="2" step="0.05" value="0"><div class="field row between"><label for="hSlider">Expansion parameter H</label><output id="hVal" class="value" for="hSlider"></output></div><input id="hSlider" type="range" min="0.2" max="1.6" step="0.01" value="0.65"><p class="help">H stays constant during each run. Changing it selects a different expansion history; compare at t = 0 to keep the starting positions identical.</p></section>
+<section class="card panel"><h2>Measure a galaxy</h2><label for="targetSelect" class="sr-only">Target galaxy</label><select id="targetSelect"></select><dl class="metrics"><div class="metric"><dt>Distance d</dt><dd id="distanceVal">—</dd></div><div class="metric"><dt>Radial velocity vᵣ</dt><dd id="velocityVal">—</dd></div><div class="metric"><dt>Ratio vᵣ / d</dt><dd id="ratioVal">—</dd></div><div class="metric"><dt>Ideal gradient H</dt><dd id="gradientVal">—</dd></div></dl><p class="help" id="motionReadout"></p><p class="subline">Positive velocity: receding · negative: approaching.<br>Distance and velocity are in model units.</p><button id="observeTarget" class="wide">Observe from target</button><p class="help space">The target is highlighted in both views. Changing observer keeps the same galaxies and model time.</p><div class="sr-only" aria-live="polite" id="selectionAnnouncement"></div></section>
+<section class="card panel model-panel"><h2>View & model options</h2><div class="check-grid"><label class="check"><input id="gridChk" type="checkbox" checked>Expanding grid</label><label class="check"><input id="arrowsChk" type="checkbox" checked>Velocity arrows</label><label class="check"><input id="trailsChk" type="checkbox">Motion trails</label><label class="check"><input id="pecChk" type="checkbox">Local motions</label></div><p class="help space" id="localNote">Local motions are off: galaxies follow the ideal Hubble relation.</p><details><summary>More display options</summary><div class="field row between"><label for="nSlider">Number of galaxies</label><output for="nSlider" id="nVal" class="value"></output></div><input id="nSlider" type="range" min="50" max="700" step="1" value="280"><button class="compact" id="regenBtn">New galaxy field</button><p>Changing the count preserves the existing galaxies. A, B and C remain reference markers.</p><div class="field row between"><label for="arrowSlider">Arrow interval</label><output id="arrowVal" for="arrowSlider" class="value"></output></div><input id="arrowSlider" type="range" min="0.03" max="0.30" step="0.01" value="0.15"><p>Arrow length = instantaneous speed × interval. All arrows use the same scale; this is not a prediction of a curved future path.</p><label class="check"><input id="wrapChk" type="checkbox">Periodic display</label><p>Periodic display repeats a square patch and shows its nearest images. Edge crossings may jump; this is a display convention, not a model of the universe’s shape.</p></details><details><summary>What does this model represent?</summary><p>This is a two-dimensional map of positions at one model time, not a telescope view. Light travel time and cosmological redshift are not simulated.</p><p>The scale factor is a(t) = exp(Ht), with a(0) = 1. H is a constant fractional expansion rate in inverse model-time units. This illustrates Hubble expansion, not the full history or age of our universe. Negative t simply means before the reference time.</p><p>Galaxy icons do not stretch with a(t). Their screen size changes only with camera zoom; they are not drawn to physical scale. The grid represents expanding separations.</p><p>With local motions enabled, each galaxy has an additional velocity u(t) = u₀/a(t). Its position is r(t) = a(t)q₀ + u₀[a(t) − 1/a(t)]/(2H), so dr/dt = Hr + u. Gravity, collisions and galaxy evolution are omitted.</p><p>Trails show the last 0.6 model-time units of motion relative to the selected observer, reprojected through the current camera. Changing viewpoint therefore does not leave camera streaks.</p><p>The blue graph line is the ideal relation vᵣ = Hd. With local motions enabled, galaxies scatter around it. The graph shows instantaneous model velocities, not redshift measurements.</p></details></section>
+</aside>
+</div><footer class="footer">Keyboard: <kbd>Space</kbd> play/pause · <kbd>R</kbd> centre view, when a form control is not focused. Use the target selector and observer buttons without a mouse.</footer>
+</div>
+<script>
+(() => {
+'use strict';
+const $=id=>document.getElementById(id), clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
+const ui={}; for(const id of ['space','plot','playBtn','resetBtn','timeSlider','speedSlider','hSlider','timeVal','speedVal','hVal','playStatus','durationNote','targetSelect','distanceVal','velocityVal','ratioVal','gradientVal','motionReadout','observeTarget','selectionAnnouncement','observerLabel','cameraStatus','scaleReadout','gridChk','arrowsChk','trailsChk','pecChk','localNote','nSlider','nVal','regenBtn','arrowSlider','arrowVal','wrapChk','lockAxes','fitGraph','graphNote','fitBtn','followBtn','zoomOut','zoomIn','homeBtn','guideHeading','guideQuestion','guideTask','guideActions','setupGuide','reveal','answer'])ui[id]=$(id);
+const space=ui.space,plot=ui.plot,sctx=space.getContext('2d'),pctx=plot.getContext('2d');
+const spriteCache=[];
+  function makeSprite(size, drawFn){
+    const c = document.createElement("canvas");
+    c.width = size;
+    c.height = size;
+    const ctx = c.getContext("2d");
+    drawFn(ctx, size);
+    return c;
+  }
+
+  function buildSprites(){
+    spriteCache.length = 0;
+
+    for(let k=0; k<4; k++){
+      spriteCache.push(makeSprite(48, (ctx, size) => {
+        const cx = size/2, cy = size/2;
+        ctx.clearRect(0,0,size,size);
+
+        const halo = ctx.createRadialGradient(cx,cy,1,cx,cy,size*0.48);
+        halo.addColorStop(0, "rgba(255,245,210,0.95)");
+        halo.addColorStop(0.18, "rgba(200,220,255,0.55)");
+        halo.addColorStop(0.45, "rgba(140,170,255,0.18)");
+        halo.addColorStop(1, "rgba(140,170,255,0)");
+        ctx.fillStyle = halo;
+        ctx.beginPath();
+        ctx.arc(cx,cy,size*0.48,0,Math.PI*2);
+        ctx.fill();
+
+        ctx.save();
+        ctx.translate(cx,cy);
+        ctx.rotate((k * 0.7) + 0.3);
+
+        for(let arm=0; arm<2; arm++){
+          ctx.save();
+          ctx.rotate(arm*Math.PI);
+          ctx.strokeStyle = "rgba(210,225,255,0.75)";
+          ctx.lineWidth = 2.0;
+          ctx.beginPath();
+          for(let i=0;i<36;i++){
+            const u = i/35;
+            const ang = 0.3 + 2.8*u;
+            const r = 2 + 12*u;
+            const x = Math.cos(ang)*r;
+            const y = Math.sin(ang)*r*(0.65 + 0.08*k);
+            if(i===0) ctx.moveTo(x,y);
+            else ctx.lineTo(x,y);
+          }
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        const core = ctx.createRadialGradient(0,0,0,0,0,7);
+        core.addColorStop(0, "rgba(255,250,230,1)");
+        core.addColorStop(0.5, "rgba(255,235,170,0.95)");
+        core.addColorStop(1, "rgba(255,220,120,0)");
+        ctx.fillStyle = core;
+        ctx.beginPath();
+        ctx.arc(0,0,7,0,Math.PI*2);
+        ctx.fill();
+        ctx.restore();
+      }));
+    }
+
+    for(let k=0; k<4; k++){
+      spriteCache.push(makeSprite(48, (ctx, size) => {
+        const cx = size/2, cy = size/2;
+        ctx.clearRect(0,0,size,size);
+
+        ctx.save();
+        ctx.translate(cx,cy);
+        ctx.rotate(k * 0.55);
+
+        const g = ctx.createRadialGradient(0,0,2,0,0,16);
+        g.addColorStop(0, "rgba(255,245,220,0.98)");
+        g.addColorStop(0.25, "rgba(255,225,170,0.70)");
+        g.addColorStop(0.7, "rgba(180,200,255,0.22)");
+        g.addColorStop(1, "rgba(180,200,255,0)");
+        ctx.fillStyle = g;
+
+        ctx.beginPath();
+        ctx.ellipse(0,0,15,11 - 1.4*k,0,0,Math.PI*2);
+        ctx.fill();
+
+        const core = ctx.createRadialGradient(0,0,0,0,0,5.5);
+        core.addColorStop(0, "rgba(255,255,245,1)");
+        core.addColorStop(0.5, "rgba(255,235,175,0.95)");
+        core.addColorStop(1, "rgba(255,220,140,0)");
+        ctx.fillStyle = core;
+        ctx.beginPath();
+        ctx.arc(0,0,5.5,0,Math.PI*2);
+        ctx.fill();
+
+        ctx.restore();
+      }));
+    }
+  }
+
+buildSprites();
+const TMIN=-2.5,TMAX=2.5,BASE_RATE=TMAX/30,BOX=2;
+const state={t:0,H:.65,speed:1,count:280,observer:0,target:1,playing:false,peculiar:false,wrap:false,arrowInterval:.15,follow:false,guide:0};
+const camera={zoom:210,x:0,y:0,transition:null};
+let seed=7419,galaxies=[],dirty=true,lastTS=null,lastReadout=-Infinity,plotPoints=[],plotBounds=null,lockedBounds=null;
+let sw=1,sh=1,pw=1,ph=1,dpr=1;
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+function mulberry(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function generate(){const random=mulberry(seed);const normal=()=>Math.sqrt(-2*Math.log(Math.max(random(),1e-9)))*Math.cos(2*Math.PI*random());galaxies=[];for(let i=0;i<700;i++)galaxies.push({x:2*random()-1,y:2*random()-1,ux:.07*normal(),uy:.07*normal(),spriteIndex:Math.floor(random()*8),size:.75+random()*.55});Object.assign(galaxies[0],{x:0,y:0});Object.assign(galaxies[1],{x:.35,y:.15});Object.assign(galaxies[2],{x:.7,y:.3});}
+const name=i=>i<3?'Galaxy '+['A','B','C'][i]:'Galaxy #'+(i+1);
+const shortName=i=>i<3?['A','B','C'][i]:'#'+(i+1);
+const format=(v,d=3)=>Math.abs(v)>=10000?v.toExponential(2):(Math.abs(v)<.0005?0:v).toFixed(d);
+const aAt=(t=state.t)=>Math.exp(state.H*t);
+function bodyAt(i,t=state.t){const g=galaxies[i],a=aAt(t),f=state.peculiar?(a-1/a)/(2*state.H):0,u=state.peculiar?1/a:0;const x=a*g.x+f*g.ux,y=a*g.y+f*g.uy;return{x,y,vx:state.H*x+u*g.ux,vy:state.H*y+u*g.uy};}
+function periodic(x,size){return((x+size/2)%size+size)%size-size/2;}
+// All visualisations use this same relative position and its physical velocity.
+function relativeAt(i,t=state.t,observer=state.observer){const p=bodyAt(i,t),o=bodyAt(observer,t);let x=p.x-o.x,y=p.y-o.y,vx=p.vx-o.vx,vy=p.vy-o.vy;if(state.wrap){const size=BOX*aAt(t),wx=periodic(x,size),wy=periodic(y,size);vx+=state.H*(wx-x);vy+=state.H*(wy-y);x=wx;y=wy;}const d=Math.hypot(x,y),vr=d>1e-10?(vx*x+vy*y)/d:0;return{x,y,vx,vy,d,vr};}
+function screenPoint(p){return{x:sw/2+(p.x-camera.x)*camera.zoom,y:sh/2+(p.y-camera.y)*camera.zoom};}
+function niceStep(value){if(!(value>0))return 1;const e=10**Math.floor(Math.log10(value)),m=value/e;return (m>=5?5:m>=2?2:1)*e;}
+function niceUp(value){if(!(value>0))return 1;const e=10**Math.floor(Math.log10(value)),m=value/e;return (m<=1?1:m<=2?2:m<=5?5:10)*e;}
+function mark(){dirty=true;}
+function measure(i,announce=true){state.target=clamp(i,0,state.count-1);ui.targetSelect.value=String(state.target);if(announce){const p=relativeAt(state.target);ui.selectionAnnouncement.textContent=name(state.target)+'. Distance '+format(p.d)+', radial velocity '+format(p.vr)+'.';}updateReadouts();mark();}
+function updateOptions(){ui.targetSelect.replaceChildren();for(let i=0;i<state.count;i++){const op=document.createElement('option');op.value=String(i);op.textContent=name(i)+(i===state.observer?' · observer':'');ui.targetSelect.append(op);}ui.targetSelect.value=String(state.target);}
+function stopFollow(){state.follow=false;ui.followBtn.setAttribute('aria-pressed','false');}
+function updateTransition(now){if(!camera.transition)return;const tr=camera.transition,u=clamp((now-tr.start)/650,0,1),s=u*u*(3-2*u);camera.x=tr.x*(1-s);camera.y=tr.y*(1-s);if(u>=1){camera.transition=null;camera.x=0;camera.y=0;}}
+function observe(i,animate=true){if(i===state.observer)return;updateTransition(performance.now());const p=relativeAt(i);camera.x-=p.x;camera.y-=p.y;state.observer=i;camera.transition=animate&&!reduced.matches?{x:camera.x,y:camera.y,start:performance.now()}:null;if(!camera.transition){camera.x=0;camera.y=0;}updateOptions();updateReadouts();mark();}
+function centre(animate=true){stopFollow();camera.transition=animate&&!reduced.matches?{x:camera.x,y:camera.y,start:performance.now()}:null;if(!camera.transition)camera.x=camera.y=0;mark();}
+function fitZoom(){let rx=.1,ry=.1;for(let i=0;i<state.count;i++){const p=relativeAt(i);rx=Math.max(rx,Math.abs(p.x));ry=Math.max(ry,Math.abs(p.y));}return clamp(Math.min((sw-90)/(2*rx),(sh-100)/(2*ry)),.25,5000);}
+function fitView(){stopFollow();camera.transition=null;camera.x=camera.y=0;camera.zoom=fitZoom();updateReadouts();mark();}
+function zoomAt(factor,mx=sw/2,my=sh/2){stopFollow();camera.transition=null;const old=camera.zoom,newZoom=clamp(old*factor,.25,5000);camera.x+=(mx-sw/2)*(1/old-1/newZoom);camera.y+=(my-sh/2)*(1/old-1/newZoom);camera.zoom=newZoom;updateReadouts();mark();}
+function playback(on){if(on&&state.t>=TMAX-1e-8){state.t=0;ui.timeSlider.value='0';}state.playing=on;lastTS=null;updateReadouts();mark();}
+function setTime(t){state.t=clamp(t,TMIN,TMAX);ui.timeSlider.value=String(state.t);updateReadouts();mark();}
+function resetTime(){playback(false);setTime(0);}
+function setH(h){state.H=clamp(h,.2,1.6);ui.hSlider.value=state.H;updateReadouts();mark();}
+function updateReadouts(){const p=relativeAt(state.target);ui.timeVal.textContent=format(state.t);ui.speedVal.textContent=format(state.speed,2)+'×';ui.hVal.textContent=format(state.H,2);ui.nVal.textContent=state.count;ui.arrowVal.textContent=format(state.arrowInterval,2);ui.playBtn.textContent=state.playing?'Pause':state.t>=TMAX-1e-8?'Replay':'Play';ui.playStatus.textContent=state.playing?'Playing':state.t>=TMAX-1e-8?'Complete':'Paused';ui.durationNote.textContent=(state.t>=TMAX-1e-8?'Replay starts at t = 0.':format((TMAX-state.t)/(BASE_RATE*state.speed),1)+' s to the end at this speed.')+' Normal speed: 30 s from t = 0.';ui.observerLabel.textContent=shortName(state.observer);ui.cameraStatus.textContent=camera.transition?'Moving viewpoint…':state.follow?'Following field · zoom changes automatically':'Fixed zoom · model distances change on screen';ui.scaleReadout.textContent='a(t) = '+format(aAt())+' · t = '+format(state.t,2);ui.distanceVal.textContent=format(p.d);ui.velocityVal.textContent=format(p.vr);ui.ratioVal.textContent=p.d>1e-10?format(p.vr/p.d):'—';ui.gradientVal.textContent=format(state.H,2);ui.motionReadout.textContent=p.d<1e-10?'This is the observer: relative distance and velocity are zero.':'Hubble component: '+format(state.H*p.d)+(state.peculiar?' · local radial component: '+format(p.vr-state.H*p.d):' · no local motion');ui.observeTarget.disabled=state.target===state.observer;ui.observeTarget.textContent=state.target===state.observer?'Already observing from '+shortName(state.observer):'Observe from '+shortName(state.target);ui.localNote.textContent=state.peculiar?'Local motions are on: extra velocities decay as 1/a and can produce approaching galaxies. No gravity is simulated.':'Local motions are off: galaxies follow the ideal Hubble relation.';document.querySelectorAll('[data-observer]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.observer)===state.observer?'true':'false'));}
+function resize(){const sr=space.getBoundingClientRect(),pr=plot.getBoundingClientRect();sw=Math.max(1,sr.width);sh=Math.max(1,sr.height);pw=Math.max(1,pr.width);ph=Math.max(1,pr.height);dpr=Math.min(devicePixelRatio||1,3);space.width=Math.round(sw*dpr);space.height=Math.round(sh*dpr);plot.width=Math.round(pw*dpr);plot.height=Math.round(ph*dpr);mark();}
+function text(ctx,str,x,y,color='#aabbcf',size=12,align='left'){ctx.fillStyle=color;ctx.font=`${size}px system-ui, sans-serif`;ctx.textAlign=align;ctx.textBaseline='alphabetic';ctx.fillText(str,x,y);}
+function arrow(ctx,x,y,dx,dy,color,width=1.2){const len=Math.hypot(dx,dy);if(len<1)return;const ux=dx/len,uy=dy/len,head=Math.min(6,len*.35);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+dx,y+dy);ctx.stroke();ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(x+dx,y+dy);ctx.lineTo(x+dx-head*(ux+.45*uy),y+dy-head*(uy-.45*ux));ctx.lineTo(x+dx-head*(ux-.45*uy),y+dy-head*(uy+.45*ux));ctx.closePath();ctx.fill();}
+function drawSpace(){sctx.setTransform(dpr,0,0,dpr,0,0);sctx.clearRect(0,0,sw,sh);sctx.fillStyle='#080f20';sctx.fillRect(0,0,sw,sh);
+if(ui.gridChk.checked){let step=.25*aAt();while(step*camera.zoom<24)step*=2;while(step*camera.zoom>180)step/=2;const xmin=camera.x-sw/2/camera.zoom,xmax=camera.x+sw/2/camera.zoom,ymin=camera.y-sh/2/camera.zoom,ymax=camera.y+sh/2/camera.zoom;sctx.strokeStyle='#1d2b42';sctx.lineWidth=1;sctx.beginPath();for(let x=Math.ceil(xmin/step)*step;x<=xmax;x+=step){const sx=screenPoint({x,y:0}).x;sctx.moveTo(sx,0);sctx.lineTo(sx,sh);}for(let y=Math.ceil(ymin/step)*step;y<=ymax;y+=step){const sy=screenPoint({x:0,y}).y;sctx.moveTo(0,sy);sctx.lineTo(sw,sy);}sctx.stroke();}
+const positions=Array.from({length:state.count},(_,i)=>({i,...relativeAt(i)}));const near=positions.filter(p=>p.i!==state.observer).sort((a,b)=>a.d-b.d).slice(0,32);if(state.target!==state.observer&&!near.some(p=>p.i===state.target))near.push(positions[state.target]);
+if(ui.trailsChk.checked){for(const p of near){const start=Math.max(TMIN,state.t-.6);sctx.strokeStyle=p.i===state.target?'#a6824d':'#324d70';sctx.lineWidth=p.i===state.target?1.8:1;sctx.beginPath();let prev=null;for(let j=0;j<=24;j++){const tt=start+(state.t-start)*j/24,r=relativeAt(p.i,tt),s=screenPoint(r);if(!prev||(state.wrap&&Math.hypot(r.x-prev.x,r.y-prev.y)>aAt(tt))){sctx.moveTo(s.x,s.y);}else{sctx.lineTo(s.x,s.y);}prev=r;}sctx.stroke();}}
+if(state.target!==state.observer){const target=screenPoint(positions[state.target]),origin=screenPoint({x:0,y:0});sctx.setLineDash([4,5]);sctx.strokeStyle='#816a49';sctx.lineWidth=1;sctx.beginPath();sctx.moveTo(origin.x,origin.y);sctx.lineTo(target.x,target.y);sctx.stroke();sctx.setLineDash([]);}
+if(ui.arrowsChk.checked)for(const p of near){const s=screenPoint(p);if(s.x<-50||s.x>sw+50||s.y<-50||s.y>sh+50)continue;const k=camera.zoom*state.arrowInterval;arrow(sctx,s.x,s.y,p.vx*k,p.vy*k,p.i===state.target?'#ffd184':'#6695ce',p.i===state.target?1.8:1);}
+let visible=0;for(const p of positions){const s=screenPoint(p);if(s.x<-25||s.x>sw+25||s.y<-25||s.y>sh+25)continue;visible++;const g=galaxies[p.i],size=clamp(camera.zoom*.065*g.size,9,30);sctx.drawImage(spriteCache[g.spriteIndex],s.x-size/2,s.y-size/2,size,size);if(p.i===state.target||p.i===state.observer){sctx.beginPath();sctx.arc(s.x,s.y,Math.max(10,size*.55),0,2*Math.PI);sctx.strokeStyle=p.i===state.observer?'#83dfce':'#ffd184';sctx.lineWidth=1.8;sctx.stroke();}if(p.i<3||p.i===state.target||p.i===state.observer){const label=shortName(p.i)+(p.i===state.observer?' · observer':p.i===state.target?' · target':'');sctx.lineWidth=4;sctx.strokeStyle='#080f20';sctx.font='12px system-ui';sctx.textAlign='left';sctx.strokeText(label,s.x+13,s.y-12);text(sctx,label,s.x+13,s.y-12,p.i===state.observer?'#83dfce':p.i===state.target?'#ffd184':'#c5d7ed',12);}}
+// Scale annotations use exactly the same CSS-pixel transform as the galaxy field.
+sctx.fillStyle='rgba(8,15,32,.92)';sctx.fillRect(0,sh-48,sw,48);const bar=niceStep(110/camera.zoom),pixels=bar*camera.zoom;sctx.strokeStyle='#d9e5f5';sctx.lineWidth=1.5;sctx.beginPath();sctx.moveTo(18,sh-23);sctx.lineTo(18+pixels,sh-23);sctx.moveTo(18,sh-27);sctx.lineTo(18,sh-19);sctx.moveTo(18+pixels,sh-27);sctx.lineTo(18+pixels,sh-19);sctx.stroke();text(sctx,format(bar,bar<.01?4:bar<1?2:1)+' distance units',18,sh-7,'#c1d0e3',10);
+if(ui.arrowsChk.checked){const unit=niceStep(58/(camera.zoom*state.arrowInterval)),len=unit*camera.zoom*state.arrowInterval;arrow(sctx,sw-125,sh-23,len,0,'#8cbaff',1.5);text(sctx,'v = '+format(unit,unit<1?2:1)+' units',sw-125,sh-7,'#aabbcf',10);}
+sctx.fillStyle='rgba(8,15,32,.9)';sctx.fillRect(10,8,Math.min(sw-20,220),25);text(sctx,visible+' / '+state.count+' galaxies in view',18,25,'#aabbcf',11);if(visible<4)text(sctx,'Use “Fit view” to find the field.',sw/2,sh/2,'#d9e5f5',13,'center');
+}
+function dataPoints(){return Array.from({length:state.count},(_,i)=>({i,...relativeAt(i)})).filter(p=>p.i!==state.observer&&p.d>1e-10);}
+function boundsFor(points){let d=1,v=.3,low=0;for(const p of points){d=Math.max(d,p.d);v=Math.max(v,p.vr);low=Math.min(low,p.vr);}d=niceUp(d*1.12);v=niceUp(Math.max(v,state.H*d)*1.12);const ymin=low<0?-niceUp(Math.abs(low)*1.15):0;return{dmax:d,ymax:v,ymin};}
+function drawPlot(){pctx.setTransform(dpr,0,0,dpr,0,0);pctx.clearRect(0,0,pw,ph);pctx.fillStyle='#0e182a';pctx.fillRect(0,0,pw,ph);const pts=dataPoints(),b=ui.lockAxes.checked&&lockedBounds?lockedBounds:boundsFor(pts);plotBounds={...b};const left=62,right=pw-22,top=32,bottom=ph-46;const xm=d=>left+d/b.dmax*(right-left),ym=v=>bottom-(v-b.ymin)/(b.ymax-b.ymin)*(bottom-top);pctx.lineWidth=1;for(let i=0;i<=4;i++){const d=b.dmax*i/4,x=xm(d),v=b.ymin+(b.ymax-b.ymin)*i/4,y=ym(v);pctx.strokeStyle='#23334b';pctx.beginPath();pctx.moveTo(x,top);pctx.lineTo(x,bottom);pctx.moveTo(left,y);pctx.lineTo(right,y);pctx.stroke();text(pctx,format(d,b.dmax<2?2:1),x,bottom+18,'#aabbcf',10,'center');text(pctx,format(v,b.ymax-b.ymin<2?2:1),left-9,y+3,'#aabbcf',10,'right');}
+pctx.save();pctx.beginPath();pctx.rect(left,top,right-left,bottom-top);pctx.clip();pctx.strokeStyle='#9eb5cf';pctx.beginPath();pctx.moveTo(left,ym(0));pctx.lineTo(right,ym(0));pctx.stroke();pctx.strokeStyle='#8cbaff';pctx.lineWidth=2;pctx.beginPath();pctx.moveTo(xm(0),ym(0));pctx.lineTo(xm(b.dmax),ym(state.H*b.dmax));pctx.stroke();plotPoints=[];let outside=0;for(const p of pts){const inside=p.d<=b.dmax&&p.vr>=b.ymin&&p.vr<=b.ymax;if(!inside){outside++;continue;}const x=xm(p.d),y=ym(p.vr);plotPoints.push({i:p.i,x,y});pctx.fillStyle=p.i===state.target?'#ffd184':'#b9cbe0';pctx.globalAlpha=p.i===state.target?1:.55;pctx.beginPath();pctx.arc(x,y,p.i===state.target?5:2.5,0,2*Math.PI);pctx.fill();}pctx.globalAlpha=1;const chosen=plotPoints.find(p=>p.i===state.target);if(chosen){pctx.strokeStyle='#ffd184';pctx.lineWidth=1.4;pctx.beginPath();pctx.arc(chosen.x,chosen.y,8,0,2*Math.PI);pctx.stroke();}pctx.restore();if(chosen)text(pctx,shortName(state.target),clamp(chosen.x+11,left+4,right-24),clamp(chosen.y-10,top+11,bottom-4),'#ffd184',11);text(pctx,'Ideal line: vᵣ = Hd · H = '+format(state.H,2),left,19,'#8cbaff',12);text(pctx,'Distance d (model units)',(left+right)/2,ph-9,'#c0cfe2',11,'center');pctx.save();pctx.translate(15,(top+bottom)/2);pctx.rotate(-Math.PI/2);text(pctx,'Radial velocity vᵣ (model units)',0,0,'#c0cfe2',11,'center');pctx.restore();ui.graphNote.textContent=(ui.lockAxes.checked?'Axes locked.':'Axes automatic; lock them to compare gradients.')+' Tap a point to measure it.'+(outside?' '+outside+' points outside the axes — use Fit graph.':'')+(state.target===state.observer?' Observer: d = 0, vᵣ = 0.':'');}
+function fitGraph(){lockedBounds=boundsFor(dataPoints());mark();}
+const guides=[{title:'If the distance doubles, what happens to the speed?',question:'Predict: will C recede at the same speed as B, twice as fast, or four times as fast?',task:'Set up the investigation, then measure B and C from observer A. Compare their distances, radial velocities and the ratio vᵣ/d. Play to see whether the ratios change.',answer:'In this preset, C is twice as far from A as B, and recedes twice as fast. Both have vᵣ/d = H. During ideal expansion, distances and recession speeds grow together while H stays constant.',actions:[['Measure B',()=>measure(1)],['Measure C',()=>measure(2)]]},{title:'Does a different galaxy see a different expansion law?',question:'Predict: if you observe from B instead of A, will the other galaxies still recede?',task:'Set up the investigation, then switch between A, B and C. Compare the arrow directions and the blue line on the graph. The same galaxies remain in the model.',answer:'Every comoving observer in this uniform model finds vᵣ = Hd, with the same gradient H. Relative distances and directions change with the observer, but no galaxy is the privileged centre of expansion. The displayed patch has a boundary; this is not an edge of the universe.',actions:[['Observe A',()=>observe(0)],['Observe B',()=>observe(1)],['Observe C',()=>observe(2)]]},{title:'What does a larger H change?',question:'Predict: at the same distance, does a larger H give a larger recession speed?',task:'Set up the investigation to pause at t = 0 and lock the graph axes. Compare the three H values. Watch the target’s velocity, arrow and the slope of the blue line.',answer:'At a fixed distance, vᵣ is proportional to H. A larger H gives a steeper distance–velocity line and faster fractional expansion. Playback speed only changes how quickly you watch the model; it does not change H or the physical values plotted.',actions:[['H = 0.35',()=>{playback(false);setTime(0);setH(.35);}],['H = 0.65',()=>{playback(false);setTime(0);setH(.65);}],['H = 1.00',()=>{playback(false);setTime(0);setH(1); }]]}];
+function showGuide(i){state.guide=i;const g=guides[i];ui.guideHeading.textContent=g.title;ui.guideQuestion.textContent=g.question;ui.guideTask.textContent=g.task;ui.answer.hidden=true;ui.answer.textContent=g.answer;ui.reveal.textContent='Show explanation';ui.guideActions.replaceChildren();for(const [label,fn] of g.actions){const btn=document.createElement('button');btn.className='compact';btn.textContent=label;btn.addEventListener('click',fn);ui.guideActions.append(btn);}document.querySelectorAll('[data-guide]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.guide)===i?'true':'false'));}
+function setupGuide(){playback(false);state.peculiar=false;state.wrap=false;ui.pecChk.checked=false;ui.wrapChk.checked=false;setTime(0);setH(.65);state.speed=1;ui.speedSlider.value='0';observe(0,false);measure(1,false);fitView();ui.lockAxes.checked=state.guide===2;lockedBounds=state.guide===2?{dmax:2,ymin:0,ymax:2.5}:null;ui.answer.hidden=true;ui.reveal.textContent='Show explanation';ui.selectionAnnouncement.textContent='Investigation ready. Observer A, time zero, local motions off.';updateReadouts();mark();}
+function nearest(mx,my){let best=-1,dist=22;for(let i=0;i<state.count;i++){const s=screenPoint(relativeAt(i)),d=Math.hypot(s.x-mx,s.y-my);if(d<dist){dist=d;best=i;}}return best;}
+// Pointer coordinates and camera zoom are always CSS pixels, including on HiDPI screens.
+const pointers=new Map();let gesture=null;
+function coordinates(e,canvas=space){const r=canvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};}
+function startPinch(){const [p,q]=[...pointers.values()],mx=(p.x+q.x)/2,my=(p.y+q.y)/2;gesture={kind:'pinch',distance:Math.max(1,Math.hypot(p.x-q.x,p.y-q.y)),zoom:camera.zoom,wx:camera.x+(mx-sw/2)/camera.zoom,wy:camera.y+(my-sh/2)/camera.zoom};stopFollow();camera.transition=null;}
+space.addEventListener('pointerdown',e=>{if(e.button!==0&&e.pointerType==='mouse')return;space.focus({preventScroll:true});updateTransition(performance.now());const p=coordinates(e);pointers.set(e.pointerId,p);space.setPointerCapture(e.pointerId);if(pointers.size===1)gesture={kind:'drag',start:p,cx:camera.x,cy:camera.y,moved:false};else if(pointers.size===2)startPinch();});
+space.addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId))return;const p=coordinates(e);pointers.set(e.pointerId,p);if(pointers.size>=2){if(!gesture||gesture.kind!=='pinch')startPinch();const [u,v]=[...pointers.values()],mx=(u.x+v.x)/2,my=(u.y+v.y)/2;camera.zoom=clamp(gesture.zoom*Math.hypot(u.x-v.x,u.y-v.y)/gesture.distance,.25,5000);camera.x=gesture.wx-(mx-sw/2)/camera.zoom;camera.y=gesture.wy-(my-sh/2)/camera.zoom;mark();return;}if(gesture?.kind==='drag'){const dx=p.x-gesture.start.x,dy=p.y-gesture.start.y;if(Math.hypot(dx,dy)>5){gesture.moved=true;stopFollow();camera.transition=null;}if(gesture.moved){camera.x=gesture.cx-dx/camera.zoom;camera.y=gesture.cy-dy/camera.zoom;mark();}}});
+function endPointer(e,cancelled=false){if(!pointers.has(e.pointerId))return;const p=coordinates(e);if(!cancelled&&pointers.size===1&&gesture?.kind==='drag'&&!gesture.moved){const hit=nearest(p.x,p.y);if(hit>=0)measure(hit);}pointers.delete(e.pointerId);if(space.hasPointerCapture(e.pointerId))space.releasePointerCapture(e.pointerId);if(pointers.size===1){const remaining=[...pointers.values()][0];gesture={kind:'drag',start:remaining,cx:camera.x,cy:camera.y,moved:true};}else if(!pointers.size)gesture=null;updateReadouts();mark();}
+space.addEventListener('pointerup',e=>endPointer(e));space.addEventListener('pointercancel',e=>endPointer(e,true));
+space.addEventListener('wheel',e=>{e.preventDefault();const p=coordinates(e),delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?sh:1);zoomAt(Math.exp(-clamp(delta,-400,400)*.0015),p.x,p.y);},{passive:false});
+plot.addEventListener('click',e=>{const p=coordinates(e,plot);let best=null,dist=18;for(const pt of plotPoints){const d=Math.hypot(p.x-pt.x,p.y-pt.y);if(d<dist){best=pt;dist=d;}}if(best)measure(best.i);});
+ui.playBtn.addEventListener('click',()=>playback(!state.playing));ui.resetBtn.addEventListener('click',resetTime);ui.timeSlider.addEventListener('input',()=>{playback(false);setTime(Number(ui.timeSlider.value));});ui.speedSlider.addEventListener('input',()=>{state.speed=2**Number(ui.speedSlider.value);updateReadouts();mark();});ui.hSlider.addEventListener('input',()=>setH(Number(ui.hSlider.value)));ui.targetSelect.addEventListener('change',()=>measure(Number(ui.targetSelect.value)));ui.observeTarget.addEventListener('click',()=>observe(state.target));document.querySelectorAll('[data-observer]').forEach(b=>b.addEventListener('click',()=>observe(Number(b.dataset.observer))));
+ui.fitBtn.addEventListener('click',fitView);ui.homeBtn.addEventListener('click',()=>centre());ui.followBtn.addEventListener('click',()=>{state.follow=!state.follow;ui.followBtn.setAttribute('aria-pressed',String(state.follow));if(state.follow)camera.transition=null;updateReadouts();mark();});ui.zoomOut.addEventListener('click',()=>zoomAt(1/1.25));ui.zoomIn.addEventListener('click',()=>zoomAt(1.25));ui.lockAxes.addEventListener('change',()=>{lockedBounds=ui.lockAxes.checked?{...(plotBounds||boundsFor(dataPoints()))}:null;mark();});ui.fitGraph.addEventListener('click',fitGraph);
+ui.pecChk.addEventListener('change',()=>{state.peculiar=ui.pecChk.checked;updateReadouts();mark();});ui.wrapChk.addEventListener('change',()=>{state.wrap=ui.wrapChk.checked;updateReadouts();mark();});[ui.gridChk,ui.arrowsChk,ui.trailsChk].forEach(el=>el.addEventListener('change',mark));ui.arrowSlider.addEventListener('input',()=>{state.arrowInterval=Number(ui.arrowSlider.value);updateReadouts();mark();});ui.nSlider.addEventListener('input',()=>{state.count=Number(ui.nSlider.value);if(state.observer>=state.count)observe(0,false);state.target=Math.min(state.target,state.count-1);updateOptions();updateReadouts();mark();});ui.regenBtn.addEventListener('click',()=>{seed++;generate();state.observer=0;state.target=1;resetTime();updateOptions();fitView();updateReadouts();});document.querySelectorAll('[data-guide]').forEach(b=>b.addEventListener('click',()=>showGuide(Number(b.dataset.guide))));ui.setupGuide.addEventListener('click',setupGuide);ui.reveal.addEventListener('click',()=>{ui.answer.hidden=!ui.answer.hidden;ui.reveal.textContent=ui.answer.hidden?'Show explanation':'Hide explanation';});
+window.addEventListener('keydown',e=>{if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||e.target.closest('input,select,textarea,button,summary,[contenteditable]'))return;if(e.code==='Space'){e.preventDefault();playback(!state.playing);}else if(e.key.toLowerCase()==='r'){e.preventDefault();centre();}});
+document.addEventListener('visibilitychange',()=>{lastTS=null;});
+function advance(seconds){if(!state.playing)return;state.t=clamp(state.t+seconds*BASE_RATE*state.speed,TMIN,TMAX);if(state.t>=TMAX-1e-9){state.t=TMAX;state.playing=false;}ui.timeSlider.value=String(state.t);mark();}
+function tick(ts){const dt=lastTS===null?0:Math.max(0,(ts-lastTS)/1000);lastTS=ts;if(!document.hidden)advance(dt);const moving=Boolean(camera.transition);if(moving){updateTransition(ts);mark();}if(state.follow&&!camera.transition&&!pointers.size){const z=fitZoom(),f=1-Math.exp(-7*Math.min(dt,.15));if(Math.abs(camera.zoom-z)>.0001||Math.abs(camera.x)+Math.abs(camera.y)>.0001){camera.zoom+=(z-camera.zoom)*f;camera.x*=1-f;camera.y*=1-f;mark();}}if(dirty){drawSpace();drawPlot();if(ts-lastReadout>100||!state.playing){updateReadouts();lastReadout=ts;}dirty=false;}requestAnimationFrame(tick);}
+generate();updateOptions();resize();fitView();showGuide(0);updateReadouts();new ResizeObserver(resize).observe(document.querySelector('.scene'));window.addEventListener('resize',resize);requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
