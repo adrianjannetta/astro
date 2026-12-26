@@ -1,0 +1,296 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Tides Explorer</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#07121f;color:#ecf6ff;font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}main{max-width:1320px;margin:auto;padding:16px 3%}header,.row,nav,section,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header,section{justify-content:space-between}h1,h2,p{margin:0}h1{font-size:25px;letter-spacing:-1px}h2{font-size:16px}header svg{vertical-align:middle;margin-right:9px}button,select{font:600 14px system-ui;color:inherit;background:#162a40;border:1px solid #314760;border-radius:8px;cursor:pointer;padding:9px 13px}button:hover,select:hover{border-color:#5ce2da;background:#203d54}button[aria-pressed=true],#play{background:#65e6d6;color:#06252d;border-color:transparent}nav{gap:5px}nav button{background:none;border-color:transparent}article,details{background:#0e1d2e;border:1px solid #24394f;border-radius:14px;overflow:hidden}section,footer,summary{padding:11px 16px}section{border-bottom:1px solid #23384d}footer{justify-content:space-between}small,label,footer,.hint{color:#b3c9dc;font-size:13px}b,output{color:#6be8da}strong{color:#ffce79}#pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}canvas{display:block;width:100%}#orbit,#coast{height:clamp(300px,38vh,410px)}#plot{height:152px;touch-action:none;cursor:ew-resize}#plot:focus{outline:2px solid cyan;outline-offset:-3px}#tools{min-height:60px;padding:10px 0}input{accent-color:#5ce2d4;vertical-align:middle;cursor:pointer}label{cursor:pointer;white-space:nowrap}#tools button,section button,section select{padding:6px 10px;font-size:13px}#clock{font-weight:650;min-width:135px}#controls,details,#chart{margin-top:12px}#controls{padding:12px;justify-content:center}#play{min-width:95px}#guide{padding:0 17px 16px;max-width:900px}summary{cursor:pointer;font-weight:600}#guide p{margin:8px 0}#guide button{margin:6px 7px 0 0}#lesson{padding:20px;display:flex;flex-direction:column;gap:16px;justify-content:center}#lesson h2{font-size:22px}#lesson p{max-width:54ch;color:#cee0ee}#lesson input{width:100%}#lesson .row{justify-content:space-between}#status{font-size:16px}#note{padding:12px 0}#mark{min-width:105px} [hidden]{display:none!important}
+@media(max-width:850px){#pair{grid-template-columns:1fr}main{padding:10px}header{justify-content:center}nav button{padding:8px;font-size:13px}#tools{justify-content:center}#orbit,#coast{height:285px}button,select{padding:8px;font-size:13px}#controls{gap:6px}section,footer{padding:9px}#controls{position:sticky;bottom:0;z-index:2}#plot{height:160px}}
+#local{margin-bottom:12px;padding:10px 14px;gap:8px 22px}#local label{display:flex;align-items:center;gap:5px}#local input[type=range]{width:110px}#local output{min-width:55px}#local small{width:100%}#facts{padding:12px 18px;max-width:950px}#facts a{color:#85d7ff}#facts p{margin-bottom:10px}#local select{padding:5px}nav{justify-content:center}#tools{flex-wrap:wrap}
+@media(max-width:850px){#controls{position:static}}
+#transfer{height:clamp(300px,38vh,410px)}#leadBox{margin-bottom:12px;padding:10px 14px;gap:12px 18px}#leadBox output{display:inline-block;min-width:30px}#leadBox input{width:116px}#teaching{margin-top:12px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding:16px;color:#c5d6e6;font-size:14px}#teaching h2{color:#75eadd;margin-bottom:6px}#teaching a{color:#9ccaff}#teaching strong{white-space:nowrap}#spinText{flex:1;min-width:200px}#evolution footer{justify-content:center}#cause{color:#ffaf89}#leadBox button{padding:6px 10px}
+@media(max-width:800px){#teaching{grid-template-columns:1fr}}
+@media(max-width:600px){#tools label span{display:block;white-space:normal}#tools label:has(#amount){text-align:center}}
+</style>
+<main><header><h1><svg width="40" height="40" viewBox="0 0 40 40"><circle cx="23" cy="13" r="9" fill="#ffce79"/><path d="M2 23Q10 16 20 23T38 23M2 31Q10 24 20 31T38 31" stroke="#65e6d6" stroke-width="3" fill="none"/></svg>Tides Explorer</h1><nav><button>Tidal forces</button><button>Daily tides</button><button>Spring &amp; neap tides</button><button>Real-world tides</button><button>Tidal braking</button></nav></header>
+<div class=row id=tools></div>
+<article id=local class=row hidden>
+<label>Extra lag <input type=range id=lag min=0 max=6 step=.25 value=0><output id=lagOut></output></label>
+<label>Amplification <input type=range id=gain min=.5 max=1.5 step=.05 value=1><output id=gainOut></output></label>
+<label>Beach slope <select id=grade><option value=10>1 in 10</option><option selected value=20>1 in 20</option><option value=40>1 in 40</option></select></label>
+<label><input type=checkbox checked id=ecc> Elliptical orbit (N₂)</label>
+<label><input type=checkbox checked id=diurnal> Unequal tides (K₁ + O₁)</label>
+<small id=move></small></article>
+<article class=row id=leadBox hidden><label>Bulge lead <input type=range min=0 max=30 value=0 id=lead> <output id=degrees></output></label><button id=align>Align</button><button id=tilt>Show 20°</button><small id=spinText></small><button id=link>Explore tidal braking →</button></article>
+<div id=pair><article><section><h2>Earth &amp; Moon</h2><small id=sky></small></section><canvas id=orbit aria-label="View from above the North Pole"></canvas><footer><span id=key></span><span id=phase></span></footer></article>
+<article id=evolution hidden><section><h2>A wider orbit</h2><small>View relative to the stars</small></section><canvas id=transfer aria-label="Original and expanded orbits and changes to Earth's day and the lunar month"></canvas><footer> <small>Dashed circle and hollow Moon show the original orbit</small></footer></article>
+<article id=beach><section><h2 id=place>Beach view</h2><span id=status></span></section><canvas id=coast aria-label="Animated water level at the marked beach"></canvas><footer><span id=next></span><span id=range></span></footer></article>
+<article id=lesson hidden><small id=number></small><h2 id=title></h2><p id=explain></p><div class=row><button id=back>← Back</button><button id=forward>Next →</button></div><hr style="width:100%;border:1px solid #253b53"><label>Moon distance &nbsp; <output id=dval></output><input type=range min=0.5 max=2 step=.01 value=1 id=distance></label><div class=row><span>Relative tidal strength</span><strong id=strength></strong><button id=normal>Normal distance</button></div><small>Strength varies as 1/d³. Arrow lengths are rescaled for clarity.</small></article></div>
+<article hidden id=teaching>
+<div><h2>1 · Why ahead?</h2>Earth spins eastwards faster than the Moon orbits. Dissipation delays the ocean’s response at a rotating location. By high water, the location has turned past the Moon. In this simplified picture the bulge therefore leads in space, even though high tide comes later in time.</div>
+<div><h2>2 · A gravitational twist</h2>The nearer bulge pulls more strongly on the Moon than the far one. The net forward pull adds orbital angular momentum. The Moon pulls back on the bulges, braking Earth’s spin. Some rotational energy becomes orbital energy and some becomes heat.</div>
+<div><h2>3 · A longer day and month</h2>A small forward tug lifts the Moon into a wider orbit where its average speed is lower. Today the Moon recedes by about <strong>3.8 cm per year</strong>. Tidal braking lengthens the day by roughly <strong>2.3 ms per century</strong>. Other processes also affect Earth’s rotation. <a href="https://eclipse.gsfc.nasa.gov/SEcat5/secular.html" target="_blank" rel=noopener>NASA</a> · <a href="https://www.astronomy.ohio-state.edu/thompson.1847/161/tides.html" target="_blank" rel=noopener>Ohio State</a></div>
+</article>
+<article id=controls class=row><button id=play>▶ Play</button><button id=reset>↺ Reset</button><span id=clock></span><button data-j=-24>−1 day</button><button data-j=-1>−1 h</button><button data-j=1>+1 h</button><button data-j=24>+1 day</button><button id=high>Next high</button><button id=low>Next low</button><label>Speed <select id=speed><option value=.083333333>5 min/s</option><option value=.25>15 min/s</option><option selected value=0.5>30 min/s</option><option value=1>1 h/s</option><option value=6>6 h/s</option><option value=24>1 day/s</option></select></label></article>
+<article id=chart><section><h2>Tide height <small> · metres above or below mean</small></h2><div class=row><small id=measure></small><button id=mark>Start timer</button><select id=span aria-label="Graph duration"><option value=24>24 hours</option><option value=48 selected>48 hours</option><option value=168>7 days</option><option value=360>15 days</option><option value=720>30 days</option></select></div></section><canvas tabindex=0 id=plot aria-label="Tide graph. Drag to change time or use arrow keys."></canvas><footer><span>Drag the graph to change time · Dashes show future tides</span><span><strong>● High</strong> &nbsp; <b>● Low</b></span></footer></article>
+<details hidden id=sources><summary>How the coastal model works · Data sources</summary><div id=facts>
+<p>The blue curve shows the idealised tide from the orbital view. The turquoise curve adds up waves fitted to local tide gauge records. Each wave has its own amplitude and timing. The beach follows the local curve. The globe shows the astronomical forcing, with the marker indicating local rotation, not the port’s latitude.</p>
+<p id=constants></p>
+<p>M₂ and S₂ are the principal lunar and solar tides. N₂ adds the main effect of the Moon’s varying distance. K₁ and O₁ are once-daily terms associated with declination that make successive high waters unequal. The orbit diagram still shows mean circular motion. Extra lag shifts the whole coastal curve. Amplification scales its height above or below mean.</p>
+<p>Day 1 starts at a fictional new Moon with zero initial mean solar longitude and lunar anomaly. Times are illustrative GMT. This five-term model omits weather, nodal corrections and smaller constituents. The beach is generic and the cross-section exaggerates height. Select a slope of 1 in 20 to see 20 m of shoreline movement per metre of vertical change.</p>
+<p>Amplitudes and phase lags from <a target="_blank" rel=noopener href="https://nora.nerc.ac.uk/id/eprint/3881/1/ir18.pdf#page=65">North Shields, 1989 harmonic analysis</a> and <a href="https://www.pure.ed.ac.uk/ws/portalfiles/portal/313283326/RENEW22_Conference_Paper_Selecting_representative_tide_conditions_for_tidal_range_energy_assessments.pdf#page=4" target="_blank" rel=noopener>Avonmouth and Llandudno, Table 1</a>.</p></div></details>
+<details><summary>Observe &amp; discover</summary><div id=guide></div></details><p class=hint id=note>Idealised equatorial ocean · Circular orbits · Distances and tidal bulges exaggerated · Illustrative heights only. Actual coastal tides vary with local geography and ocean dynamics.</p></main>
+<script>
+'use strict'
+const $=id=>document.getElementById(id),buttons=[...document.querySelectorAll('nav button')],{sin,cos,PI,abs,sqrt,round,floor,atan2}=Math,T=2*PI,day=T/24,year=day/365.256,monthly=day/29.53059,teal='#62efda',gold='#ffd072',blue='#74baff',white='#ecfaff',muted='#abc1d7',mod=(x,m)=>(x%m+m)%m
+let mode=1,t=9,playing=false,frozen=false,offset=0,step=0,start=null,win=null,drag=false,anim=0
+const stations=[
+ ['North Shields',1.609,88.54,.545,130.71,.317,65.66,.126,242.53,.143,83.71],
+ ['Avonmouth',4.29,197.24,1.53,258.74,.77,183.06,.07,132.21,.07,14.14],
+ ['Llandudno',2.69,307.45,.87,351.21,.52,283.61,.12,173.25,.11,49.05]]
+let port=stations[0],delay=0,gain=1,grade=20,ecc=true,diurnal=true
+const rad=PI/180
+function coastal(x){
+ let a=x-delay,m=2*(day-monthly)*a
+ return gain*(port[1]*cos(m-port[2]*rad)+port[3]*cos(2*day*a-port[4]*rad)
+ +(ecc?port[5]*cos(m-day*a/27.55455-port[6]*rad):0)
+ +(diurnal?port[7]*cos((day+year)*a-PI/2-port[8]*rad)+port[9]*cos((day-2*monthly-year)*a+PI/2-port[10]*rad):0))
+}
+function refresh(){
+ port=stations[+$('port').value];delay=+$('lag').value;gain=+$('gain').value;grade=+$('grade').value;ecc=$('ecc').checked;diurnal=$('diurnal').checked
+ $('lagOut').textContent=duration(delay);$('gainOut').textContent=gain.toFixed(2)+'×'
+ $('constants').textContent=port[0]+' · '+['M₂','S₂','N₂','K₁','O₁'].map((k,i)=>k+' '+port[2*i+1]+' m / '+port[2*i+2]+'°').join(' · ')
+ timer()
+}
+$('local').oninput=refresh
+const original=$('note').textContent
+let lead=0,frac=0,spin=0,phi=0,ref=0,moving=false
+function setAngle(n){
+ lead=+n*rad;$('lead').value=n;$('degrees').textContent=n+'°'
+ if(mode===1){$('bulge').checked=true;timer()}
+}
+$('lead').oninput=e=>setAngle(e.target.value)
+$('align').onclick=()=>setAngle(0)
+$('tilt').onclick=()=>setAngle(20)
+$('link').onclick=()=>{let a=lead;setup(4);if(a)setAngle(round(a/rad))}
+function toggleMotion(v){moving=v;$('evolve').textContent=v?'Ⅱ Pause':'▶ Run demo'}
+function braking(dt){
+ let torque=sin(2*lead)
+ if(moving){
+ frac=Math.min(.25,frac+dt*.012*torque)
+ spin+=dt*.82*(1-frac-1/27.32/(1+frac/4.9)**3)
+ ref+=dt*.60;phi+=dt*.60/(1+frac/4.9)**3
+ if(frac>=.25)toggleMotion(false)
+ }
+ let a=(1+frac/4.9)**2,month=27.32166*a**1.5,solarDay=1/((1+1/365.256)*(1-frac)-1/365.256)
+ $('amount').value=frac*100;$('out').textContent=(frac*100).toFixed(1)+'%'
+ $('spinText').textContent=lead?'Illustrative angle · A larger offset here gives more torque.':'Aligned · No net torque. Spin and orbital size stay constant.'
+ $('key').innerHTML='<span id=cause>↓ Braking</span> &nbsp; <b>↑ Forward pull</b>'
+ $('phase').textContent=lead?'Tangential forces':'No tangential force'
+ $('sky').textContent='Moon held to the right'
+ canvas('transfer');rect(0,0,w,h,grad(0,h,'#050f20','#0b1b31'))
+ let compact=w<485,X=compact?w*.5:w*.30,Y=compact?h*.33:h*.48,R=Math.min(w*.214,h*(compact?.245:.34))
+ c.save();c.translate(X,Y);c.setLineDash([4,4]);oval(0,0,R,R,null,muted,1.5);c.setLineDash([])
+ oval(0,0,R*a,R*a,null,teal,1.6)
+ oval(0,0,15,15,'#297abd',blue);oval(-4,-4,7,5,'#66c0ac')
+ oval(R*cos(ref),-R*sin(ref),10,10,null,muted,1.6)
+ oval(R*a*cos(phi),-R*a*sin(phi),7,7,white)
+ c.restore()
+ let values=[['Solar day', (solarDay*24).toFixed(2)+' h','24.00 h'],['Mean distance',round(384400*a).toLocaleString('en-GB')+' km','384,400 km'],['Sidereal month',month.toFixed(2)+' d','27.32 d']]
+ values.forEach(([label,v,old],i)=>{
+ let x=compact?14:w*.60,y=compact?h*.68+25*i:h*.21+i*h*.26
+ txt(label,x,y,muted,'left',13);txt(v,compact?w-14:x,compact?y:y+26,teal,compact?'right':'left',compact?15:20)
+ if(!compact)txt('Initially '+old,x,y+44,muted,'left',12)
+ })
+}
+const moon=x=>offset+(frozen?-year:monthly)*x,earth=x=>day*(x-12),lunar=x=>2*cos(2*(earth(x)-moon(x)-lead)),solar=x=>.92*cos(2*earth(x)),ideal=x=>lunar(x)+(mode>=2?solar(x):0),height=x=>mode===3?coastal(x):ideal(x),slope=x=>height(x+.001)-height(x-.001)
+function peak(x,sign){let a=x+.00001,b=a+.25;while(sign*slope(b)>0||sign*slope(b-.25)<=0){b+=.25;if(b>x+16)break}a=b-.25;for(let i=0;i<24;i++){let m=(a+b)/2;if(sign*slope(m)>0)a=m;else b=m}return (a+b)/2}
+function time(x,d=true){let n=round(x*60);return (d?'Day '+(floor(n/1440)+1)+' · ':'')+String(mod(floor(n/60),24)).padStart(2,0)+':'+String(mod(n,60)).padStart(2,0)}
+function duration(x){let n=round(abs(x)*60);return floor(n/60)+' h '+n%60+' min'}
+function run(v){playing=v;$('play').textContent=v?'Ⅱ Pause':'▶ Play'}
+function go(x){run(false);t=x}
+function timer(){start=null;$('mark').textContent='Start timer';$('measure').textContent=''}
+function setup(m){
+ mode=m;lead=frac=spin=ref=phi=0;moving=false;go(9);timer();step=offset=0;frozen=false;win=null;$('distance').value=1;$('span').value=m===2?720:48;$('speed').value=m===2?6:.5
+ buttons.forEach((b,i)=>b.setAttribute('aria-pressed',m===i))
+ for(let id of ['beach','controls','chart'])$(id).hidden=!m||m===4
+ $('lesson').hidden=!!m
+ $('tools').innerHTML=!m?'<b>Explore the forces</b> &nbsp; <span class=hint>Follow the three steps, then try halving the Moon’s distance.</span>':(m===1?'<label><input type=checkbox id=freeze> Freeze Moon in orbit</label><label><input type=checkbox id=bulge checked> Tidal bulges</label><label><input type=checkbox id=forces> Tidal forces</label>':['New Moon','First quarter','Full Moon','Last quarter'].map((s,i)=>'<button data-p="'+i+'">'+s+'</button>').join('')+'<label style="color:'+blue+'"><input id=lm type=checkbox> Lunar curve</label><label style="color:'+gold+'"><input id=sm type=checkbox> Solar curve</label>')+'<label><input type=checkbox id=light checked> Daylight</label><label><input type=checkbox id=cut> Cross-section</label>'
+ $('local').hidden=$('sources').hidden=m!==3
+ $('note').textContent=m===3?'Teaching model with a fictional clock. Do not use for navigation or planning coastal visits.':original
+ if(m===3){
+ $('tools').innerHTML='<label>Port <select id=port>'+stations.map((p,i)=>'<option value="'+i+'">'+p[0]+'</option>').join('')+'</select></label><label style="color:#74baff"><input type=checkbox checked id=compare> Ideal tide</label><b>━ Local tide</b><label><input type=checkbox checked id=light> Daylight</label><label><input type=checkbox id=cut> Cross-section</label><small>Simulated days · No live predictions</small>'
+ $('lag').value=0;$('gain').value=1;$('grade').value=20;$('diurnal').checked=$('ecc').checked=true;$('port').onchange=refresh;refresh()
+ }
+ if(m===1)$('freeze').onchange=e=>{let a=moon(t);frozen=e.target.checked;offset=a-(frozen?-year:monthly)*t;timer()}
+ document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{go(+b.dataset.p*29.53059*6);timer()})
+ $('guide').innerHTML=['Why is there a bulge on the far side?|Compare the far-side arrow in steps 1 and 2. Earth’s centre falls towards the Moon faster than the far-side water does. Relative to the centre, this water accelerates outwards. Try 0.50× distance. The tidal strength increases eightfold.','How long is a tidal day?|Select Next high, start the timer and select Next high twice more. Repeat with the Moon frozen relative to the stars. Why is the second interval shorter?|With the Moon moving, Earth has to turn a little further to face it again. Two intervals take about 24 h 50 min. Freezing the Moon gives a sidereal day of about 23 h 56 min. Use +1 day at high water to see the difference after 24 solar hours.','When is the tidal range greatest?|Select each phase and compare the ranges. Switch both curves on. The graph shows their sum. Try the 48-hour view for individual tides.|At new and full Moon the two tidal patterns reinforce each other. At the quarters their long axes are perpendicular and the patterns partially cancel. Spring tides have the largest range. Neaps have the smallest.','Why is high water delayed?|Select Next high at North Shields. Compare the local peak with the blue curve. Switch to Avonmouth without moving the clock. How have the timing and range changed? Try adding two hours of lag, then change the beach slope in cross-section.|The shape and depth of each basin affect how tidal waves travel and grow. Local high water can occur hours after the ideal peak. A shallow beach increases horizontal travel without changing the tide height. Use 30 days to explore N₂ and 48 hours to compare successive highs with K₁ and O₁ switched on and off.'][m%4].split('|').map((s,i)=>i===0?'<b>'+s+'</b>':i===2?'<details><summary>Reveal explanation</summary><p style="padding:0 14px 12px">'+s+'</p></details>':'<p>'+s+'</p>').join('')
+ $('evolution').hidden=$('teaching').hidden=m!==4
+ $('leadBox').hidden=m!==1&&m!==4;$('link').hidden=m===4
+ if(m===1||m===4)setAngle(m===4?20:0)
+ if(m===1)$('bulge').onchange=()=>{if(!$('bulge').checked){setAngle(0);$('bulge').checked=false}}
+ if(m===4){
+ $('tools').innerHTML='<button id=evolve>▶ Run demo</button><button id=again>↺ Reset</button><label><span>Earth’s initial spin angular momentum transferred</span> <input id=amount type=range min=0 max=25 step=.1 value=0> <output id=out></output></label> <small>Exaggerated change · No calendar timescale</small>'
+ $('amount').oninput=e=>{toggleMotion(false);frac=+e.target.value/100;ref=phi=0}
+ $('evolve').onclick=()=>{if(frac>=.25&&lead)frac=ref=phi=spin=0;toggleMotion(!moving)}
+ $('again').onclick=()=>setup(4)
+ $('note').textContent='Illustrative two-body model · Each animation uses its own speed. The angle is exaggerated and does not represent a particular coastline.'
+ $('guide').innerHTML='<b>Try switching the torque off mid-run.</b><p>Start the demo. Select Align and watch the day length and orbital radius stop changing. The Moon keeps orbiting. Select Show 20° to resume the transfer. You can also drag the transfer slider to compare states directly.</p><p>The model conserves angular momentum. The Moon’s initial orbital angular momentum is about 4.9 times Earth’s spin angular momentum. With a fraction f of the original spin transferred, Earth’s spin rate scales by (1 − f), the orbital radius by (1 + f/4.9)² and the orbital period by (1 + f/4.9)³. The model assumes a circular orbit and fixed Earth moment of inertia. Solar torque and lunar spin are omitted. The transfer rate is accelerated and proportional to sin(2 × lead angle) for demonstration.</p>'
+ }
+ lesson()
+}
+function lesson(){anim=performance.now();$('number').textContent='STEP '+(step+1)+' OF 3';$('title').textContent=['The Moon pulls on all of Earth','Compare with Earth’s centre','Two high tides, opposite sides'][step];$('explain').textContent=['Every arrow points towards the Moon. The pull is strongest on the near side and weakest on the far side. Compare both with the yellow arrow at Earth’s centre.','Subtract the centre’s acceleration from every arrow. The near side falls faster towards the Moon. The far side falls more slowly. Relative to Earth’s centre, both sides accelerate outwards.','These differences stretch the ocean along the Earth–Moon line. The dashed circle shows mean sea level. Follow a beach through both bulges in Daily tides.'][step];$('back').disabled=!step;$('forward').textContent=step===2?'Daily tides →':'Next →'}
+buttons.forEach((b,i)=>b.onclick=()=>setup(i));$('back').onclick=()=>{step--;lesson()};$('forward').onclick=()=>{if(step===2)setup(1);else{step++;lesson()}};$('normal').onclick=()=>$('distance').value=1
+$('play').onclick=()=>run(!playing);$('reset').onclick=()=>setup(mode);$('high').onclick=()=>go(peak(t,1));$('low').onclick=()=>go(peak(t,-1));document.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>go(t+ +b.dataset.j))
+$('mark').onclick=()=>{if(start===null){start=t;$('mark').textContent='Clear timer'}else timer()}
+let c,w,h
+function canvas(id){let el=$(id),d=Math.min(2,devicePixelRatio);w=el.clientWidth;h=el.clientHeight;if(el.width!==round(w*d)||el.height!==round(h*d)){el.width=round(w*d);el.height=round(h*d)}c=el.getContext('2d');c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,w,h)}
+function rect(x,y,a,b,col){c.fillStyle=col;c.fillRect(x,y,a,b)}
+function oval(x,y,r,s,col,stroke,l=1){c.beginPath();c.ellipse(x,y,r,s,0,0,T);paint(col,stroke,l)}
+function paint(fill,line,l){if(fill){c.fillStyle=fill;c.fill()}if(line){c.strokeStyle=line;c.lineWidth=l;c.stroke()}}
+function path(p,col,line,l=1){c.beginPath();for(let [x,y] of p)c.lineTo(x,y);paint(col,line,l)}
+function txt(s,x,y,col=white,a='center',size=13){c.fillStyle=col;c.font='600 '+size+'px system-ui';c.textAlign=a;c.fillText(s,x,y)}
+function grad(y,z,...cols){let g=c.createLinearGradient(0,y,0,z);cols.forEach((s,i)=>g.addColorStop(i/(cols.length-1),s));return g}
+function arrow(x,y,u,v,col){let a=atan2(v,u),r=Math.min(7,Math.hypot(u,v)*.45);x+=u;y+=v;path([[x-u,y-v],[x,y]],null,col,2);path([[x,y],[x-r*cos(a-.5),y-r*sin(a-.5)],[x-r*cos(a+.5),y-r*sin(a+.5)]],col)}
+const rand=i=>mod(sin(i*127.1+44)*43758.545,1)
+function space(ms){
+ canvas('orbit');let X=w/2,Y=h/2,R=Math.min(w*.202,h*.244),D=+ $('distance').value,A=mode?moon(t):0,E=mode?earth(t):0,L=mode?Math.min(w*.43,h*.419):R*(1.53+.43*D),B=mode?1:step===2?Math.max(0,Math.min(1,(ms-anim)/850))*Math.pow(D,-.85):0
+ if(mode===4){A=0;E=spin;R=Math.min(h*.30,w*.205);L=w*.385}
+ if(mode===1)$('spinText').textContent=lead?'High tide follows alignment by '+duration(lead/(day-(frozen?-year:monthly)))+' in this model. Angle exaggerated.':'Ideal alignment · Try 20° to see how high water shifts.'
+ $('dval').textContent=D.toFixed(2)+'× normal';$('strength').textContent=(1/D**3).toFixed(2)+'×'
+ $('sky').textContent=mode===3?'Ideal tide · polar view':mode?'North pole view':'Moon on the right'
+ $('key').innerHTML=mode?'<strong>● Beach</strong> &nbsp; ┄ Mean sea level':step?'Relative acceleration':'Lunar gravity'
+ let q=mod(A/T,1)
+ $('phase').textContent=!mode?'Schematic view':mode===1?(frozen?'Fixed among stars':'Moon only'):['New Moon','Waxing crescent','First quarter','Waxing gibbous','Full Moon','Waning gibbous','Last quarter','Waning crescent'][round(q*8)%8]
+ rect(0,0,w,h,grad(0,h,'#050f20','#0b1b31'))
+ for(let i=1;i<175;i++)oval(w*rand(i),h*rand(i+300),i%5?.65:1, .85,'#afceff88')
+ if(mode===2||mode===3){
+ let x=32,y=h-29;oval(x,y,15,15,'#1e3048','#6786a4')
+ for(let i=-14;i<=14;i++){let a=sqrt(225-i*i),b=a*cos(A);rect(x+(sin(A)>=0?b:-a),y+i,a-b,1.1,white)}
+ txt('From Earth',55,y+4,muted,'left',12)
+ txt('To Sun →',w-12,24,gold,'right');for(let i=-1;i<=1;i++)arrow(w-9,Y+i*27,-23,0,'#ffcc7344')}
+ c.save();c.translate(X,Y);c.scale(1,-1)
+ if(mode&&mode!==4){oval(0,0,L,L,null,'#37516a');if(!frozen)arrow(-L*.73,L*.69,-10,-11,muted)}
+ let mx=L*cos(A),my=L*sin(A)
+ path([[-1.38*R*cos(A),-1.38*R*sin(A)],[mx,my]],null,'#95cfff55')
+ function curve(f,col,stroke){let p=[];for(let i=0;i<=200;i++){let a=i*T/200,r=R*(1+f(a));p.push([r*cos(a),r*sin(a)])}path(p,col,stroke,2)}
+ if(!mode||mode>=2||$('bulge').checked)curve(a=>B*.145*(cos(2*(a-A-lead))+((mode===2||mode===3)?.46*cos(2*a):0)),'#269edc66',mode===3?blue:teal)
+ if(mode===2){c.setLineDash([4,4]);if($('lm').checked)curve(a=>.145*cos(2*(a-A)),null,blue);if($('sm').checked)curve(a=>.145*.46*cos(2*a),null,gold);c.setLineDash([])}
+ c.setLineDash([4,4]);oval(0,0,R,R,null,'#d3f1ffad');c.setLineDash([])
+ c.save();c.scale(.754*R,.754*R);oval(0,0,1,1,'#246bac');c.clip();c.rotate(E)
+ for(let [a,b,r,s] of [[.57,.37,.55,.39],[.25,.78,.49,.29],[-.67,-.21,.38,.54],[-.41,-.59,.28,.27],[.14,-.36,.15,.23],[-.56,.48,.27,.33],[.71,-.26,.19,.27]]){
+ let p=[];for(let j=0;j<55;j++){let f=1+.18*sin(j*1.36)+.11*cos(j*.55);p.push([a+r*f*cos(j*T/55),b+s*f*sin(j*T/55)])}path(p,'#63b39e')}
+ oval(0,0,.22,.19,'#daefff');for(let j=1;j<=3;j++)oval(0,0,j*.27,j*.27,null,'#ebffff35',.012)
+ for(let i=0;i<12;i++)path([[0,0],[cos(i*T/12),sin(i*T/12)]],null,'#ebffff35',.012)
+ c.rotate(-E);if(mode&&mode!==4&&$('light').checked)rect(-1,-1,1,2,'#00133099')
+ let g=c.createRadialGradient(.3,.3,.1,0,0,1);g.addColorStop(0,'#9defff20');g.addColorStop(.9,'#03112938');g.addColorStop(1,'#9be8ff99');oval(0,0,1,1,g);c.restore()
+ if(mode&&mode!==4){
+ let x=cos(E),y=sin(E),r=R*(1+.145*ideal(t)/2)
+ path([[x*.68*R,y*.68*R],[x*r,y*r]],null,gold,2);oval(x*.755*R,y*.755*R,6,6,gold,'#301e15',2)
+ c.beginPath();c.arc(0,0,R*.52,2.2,3.35);paint(null,white,1.5);arrow(-R*.51,-.09*R,2,-8,white)
+ }
+ if(!mode||$('forces')?.checked){
+ c.save();c.rotate(A);let a=.64*R
+ for(let i=0;i<8;i++){let x=cos(T*i/8),y=sin(T*i/8)
+ if(!mode&&!step){let dx=L-a*x,dy=-a*y,k=.21*R*L*L/Math.pow(dx*dx+dy*dy,1.5);arrow(a*x,a*y,k*dx,k*dy,white)}
+ else arrow(a*x,a*y,.29*R*x,-.145*R*y,white)}
+ if(!mode&&!step)arrow(0,0,.21*R,0,'#ffb400');else oval(0,0,3,3,gold)
+ c.restore()}
+ if(mode===4||mode===1&&lead){
+ c.save();c.rotate(A)
+ c.setLineDash([5,4]);path([[-1.3*R,0],[L,0]],null,white,1.5);c.setLineDash([])
+ let u=cos(lead),v=sin(lead)
+ path([[-1.2*R*u,-1.2*R*v],[1.2*R*u,1.2*R*v]],null,teal,2)
+ c.beginPath();c.moveTo(0,0);c.arc(0,0,R*.87,0,lead);c.closePath();paint('#ffce7945',gold,1.6)
+ if(mode===4){
+ let k=R*.78*sin(2*lead)
+ if(lead){arrow(L,22,0,k,teal);arrow(1.14*R*u,1.14*R*v,v*k,-u*k,'#ffaf89')}
+ c.beginPath();c.arc(0,0,R*.59,2.3,3.4);paint(null,white,2);arrow(-R*.57,-R*.15,3,-11,white)
+ }
+ c.restore()
+ }
+ let r=Math.min(16,R*.19);oval(mx,my,r,r,'#dbe3ef','#e3efff');for(let i=0;i<8;i++)oval(mx+.56*r*cos(i*4),my+.61*r*sin(i*3),r*.16,r*.14,'#8998ab77')
+ if(mode===2||mode===3){c.beginPath();c.arc(mx,my,r,PI/2,1.5*PI);c.fillStyle='#172844';c.fill()}
+ c.restore()
+ let yy=Y-my;if(abs(my)>L*.72)txt('Moon',X+mx+r+6,yy+4,white,'left',12);else txt('Moon',X+mx,yy+(yy>h-40?-r-6:r+16),white,'center',12)
+ if(mode===4||mode===1&&lead){
+ if(mode===4||my>-L*.78){txt('─ Bulge axis',14,h-15,teal,'left',12);txt('┄ Earth–Moon line',w-14,h-15,white,'right',12)}
+ if(mode===4)txt(round(lead/rad)+'° lead',w-14,24,gold,'right',14)
+ }
+ if(mode)txt('↺ Earth',14,24,blue,'left',13)
+}
+function beach(ms){
+ canvas('coast');let z=height(t),v=slope(t),hi=peak(t,1),lo=peak(t,-1),cut=$('cut').checked,light=$('light').checked?Math.max(0,Math.min(1,.52+cos(earth(t)))):1
+ $('place').textContent=cut?'Beach cross-section':'Beach view'
+ $('status').innerHTML='<b>'+(z>=0?'+':'')+z.toFixed(2)+' m</b> · '+(abs(v)<.000012?(z>0?'High tide':'Low tide'):v>0?'Rising ↑':'Falling ↓')
+ $('next').textContent='Next '+(hi<lo?'high':'low')+' at '+time(Math.min(hi,lo),false)+' · '+duration(Math.min(hi,lo)-t)
+ $('range').innerHTML='Range ≈ <b>'+(mode===2?4*Math.hypot(1+.46*cos(2*moon(t)),.46*sin(2*moon(t))):4).toFixed(2)+' m</b>'
+ let real=mode===3,ratio=real?grade/20:1,scale=real?Math.max(8,Math.ceil(gain*7/2)*2):3
+ if(real){
+ $('range').innerHTML='Next range <b>'+ (height(hi)-height(lo)).toFixed(2)+' m</b>'
+ $('move').textContent=port[0]+'  ·  Shoreline '+(abs(z)*grade).toFixed(1)+' m '+(z>=0?'landward':'seaward')+' of mean position  ·  Next high '+time(hi,false)+' ('+height(hi).toFixed(2)+' m)  ·  Next low '+time(lo,false)+' ('+height(lo).toFixed(2)+' m)'
+ }
+ let f=ms*.001; c.save();c.scale(w/600,h/340)
+ rect(0,0,600,340,grad(0,145,'#408ec9','#96d9ee','#ffe4bc'))
+ for(let i=0;i<24;i++)oval(rand(i)*600,35+rand(i+2)*69,65*rand(i+1),rand(i+9)*5,'#fff6e958')
+ rect(0,0,600,145,'rgba(255,137,93,'+(.46*sin(light*PI))+')')
+ rect(0,0,600,145,'rgba(3,15,51,'+(.91*(1-light))+')')
+ for(let i=0;i<62;i++)rect(rand(i)*600,rand(i+62)*115,1.3,1.3,'rgba(255,255,255,'+(1-light)+')')
+ for(let i=0;i<4;i++){let x=98+i*28,y=58+13*sin(i*4);path([[x-8,y-3],[x-3,y-3],[x,y],[x+4,y-4],[x+9,y-5]],null,'#203d55',1.5)}
+ path([[0,111],[52,113],[87,120],[159,125],[232,139],[0,148]],'#577e8e')
+ path([[600,90],[550,99],[492,105],[455,113],[441,130],[388,142],[600,165]],'#375566')
+ path([[600,88],[540,96],[494,99],[458,110],[443,117],[535,108],[600,106]],'#758953')
+ rect(511,89,38,12,'#ffecd3');path([[506,89],[516,81],[543,81],[553,89]],'#ac5441')
+ path([[484,105],[490,53],[505,53],[511,102]],'#fff3d8');path([[487,79],[489,67],[507,67],[508,79]],'#ba513b');rect(487,49,21,5,'#21394d');rect(490,39,15,10,'#29394b');rect(492,41,11,7,gold);path([[487,39],[497,30],[508,39]],'#8d3930')
+ if(light<.45)path([[496,44],[275,24+sin(f)*26],[275,65+sin(f)*26]],'#ffefa229')
+ if(cut){
+ let rise=real?75/scale:16,run=real?125*ratio/scale:16/.275,y=231-z*rise,x=300-z*run,k=rise/run
+ rect(0,139,600,201,'#bce2ed');rect(0,y,600,340-y,grad(y,340,'#409fbc','#135277'))
+ let edge=Math.min(300,87/k)
+ path([[0,231-edge*k],[300-edge,231-edge*k],[300+edge,231+edge*k],[600,231+edge*k],[600,340],[0,340]],'#e8bd80','#ffdd9a',3)
+ if(real){path([[300,231],[300,y],[x,y]],null,'#b47025',2);txt('↔ '+(abs(z)*grade).toFixed(1)+' m',300,326,'#473422','center',18)}
+ c.setLineDash([6,6]);path([[0,231],[600,231]],null,'#193e54',2);c.setLineDash([])
+ oval(x,y,6,6,gold,'#183145',2);arrow(541,231,0,y-231,gold);txt('Mean level',15,224,'#173547','left',17);txt('Shoreline',x,y-14,'#0d3045','center',17)
+ }else{
+ let shift=real?z*35*ratio/scale:z*23,shore=x=>Math.max(147,231+shift+17*sin(x/129+.45)-x*.036),water=grad(137,305,'#20608b','#399eb0','#7fd7ce')
+ rect(0,137,600,210,grad(160,337,'#bb986d','#f8d399'))
+ for(let i=0;i<1300;i++)rect(rand(i)*600,160+rand(i+45)*180,rand(i+12)*3,1,'#77451e38')
+ function wave(x,d){return shore(x)+d+3*sin(.052*x+f)+2*cos(.091*x-f*1.4)+3*sin(f*1.7)}
+ function band(d,color,stroke,l){let p=[[0,137]];for(let x=0;x<=600;x+=3)p.push([x,wave(x,d)]);p.push([600,137]);path(p,color,stroke,l)}
+ band(19,'#80553c59');band(0,water)
+ for(let i=0;i<470;i++){let x=rand(i)*600,y=139+rand(i+470)**2*165;if(y>wave(x,-6))continue;rect(x+5*sin(i+f),y+sin(f*1.6+i),2+rand(i+90)*26,rand(i+88)*1.6,i%3?'#ddffff67':'#054c725c')}
+ for(let j=0;j<4;j++){let p=[];for(let x=0;x<=600;x+=3)p.push([x,wave(x,-j*6-2*sin(x*.1+f*j))]);path(p,null,['#fffdfa','#edffffaa','#e3ffff70','#efffff44'][j],4-j*.7)}
+ for(let [x,y,r] of [[410,263,26],[448,252,14],[389,272,11],[206,213,19],[230,219,10],[112,292,36],[70,304,22],[156,300,13]]){
+ let sub=Math.max(0,(wave(x,0)-y)*.42);if(sub>r*.75)continue
+ c.save();c.translate(x,y-sub);c.scale(r,r-.99*sub/.75);oval(0,0,1.2,.25,sub?'#dcffff':'#784f395c');path([[-1,0],[-.62,-.6],[.05,-.76],[.81,-.48],[1,0],[.12,.13]],'#354453');path([[-1,0],[-.62,-.6],[.05,-.76],[.4,-.47]],'#727679');c.restore()}
+ // Fixed post. Its waterline rises vertically as the shoreline advances.
+ let base=231+17*sin(322/129+.45)-322*.036,top=base-82,depth=Math.max(0,z*(real?7.5:26)),y=base-depth
+ if(!depth)oval(322,base,15,3,'#53382366')
+ rect(314,top,16,y-top,'#523e35');rect(314,top,6,y-top,'#ac7953')
+ for(let j=top+3;j<y;j+=9)rect(314,j,16,Math.min(4,y-j),'#fff4d8')
+ if(depth)oval(322,y,16,2.6,'#f4ffffce')
+ }
+ if(!cut)rect(0,137,600,204,'rgba(4,19,53,'+(.62*(1-light))+')')
+ c.restore()
+}
+function graph(){
+ canvas('plot');let span=+$('span').value,left=drag?win:t-span*.32;win=left
+ let limit=mode===3?Math.max(8,Math.ceil(gain*7/2)*2):3, width=w-60,X=x=>43+(x-left)*width/span,Y=y=>h*.427-y*h*.351/limit
+ for(let i=-limit;i<=limit;i+=mode===3?limit/4:1){let y=Y(i);txt((i>0?'+':'')+i,34,y+4,muted,'right',11);rect(43,y,width,1,i?'#21344a':'#526883')}
+ let tick=[3,6,12,24,48,72,120,168,240].find(n=>span/n<width/68)||360
+ for(let x=Math.ceil(left/tick)*tick;x<=left+span;x+=tick){let a=X(x);rect(a,10,1,h*.77,'#263950');if(a>w-24)continue;txt(tick<24?time(x,false):'D'+(floor(x/24)+1),a,h-9,muted,'center',11)}
+ c.save();c.beginPath();c.rect(43,0,width,h*.84);c.clip()
+ function trace(fn,color,l,dash){let p=[],n=Math.max(width,span*3);for(let i=0;i<=n;i++){let x=left+i*span/n;p.push([X(x),Y(fn(x))])}
+ if(dash){c.save();c.beginPath();c.rect(43,0,X(t)-43,h);c.clip();path(p,null,color,l);c.restore();c.beginPath();c.rect(X(t),0,w,h);c.clip();c.setLineDash([5,3])}
+ path(p,null,color,l);c.setLineDash([])}
+ if(mode===2){if($('lm').checked)trace(lunar,blue,1.4);if($('sm').checked)trace(solar,gold,1.4)}
+ if(mode===3&&$('compare').checked)trace(ideal,blue,1.65,false);c.save();trace(height,teal,2,true);c.restore()
+ for(let s of [-1,1])for(let x=peak(left,s);x<left+span;x=peak(x,s)){let a=X(x),b=Y(height(x));oval(a,b,span>168?1.9:3.5,span>168?1.9:3.5,s>0?gold:teal);if(width/span>11&&abs(a-X(t))>32&&a>62&&a<w-39)txt(time(x,false),a,b+(s>0?-6:14),s>0?gold:teal,'center',11)}
+ rect(X(t)-.75,5,1.5,h*.79,white);oval(X(t),Y(height(t)),5,5,white,'#05576c',2);c.restore()
+ $('clock').textContent=time(t);if(start!==null)$('measure').textContent='Interval '+duration(t-start)
+}
+let plot=$('plot')
+function seek(e){let r=plot.getBoundingClientRect();go(win+Math.min(1,Math.max(0,(e.clientX-r.left-43)/(r.width-60)))* +$('span').value)}
+plot.onpointerdown=e=>{if(win===null)return;drag=true;plot.setPointerCapture(e.pointerId);seek(e)}
+plot.onpointermove=e=>{if(drag)seek(e)};plot.onlostpointercapture=()=>drag=false
+plot.onkeydown=e=>{if(['ArrowRight','ArrowLeft'].includes(e.key)){go(t+(e.key==='ArrowRight'?1:-1)/6);e.preventDefault()}}
+let last=0
+function frame(ms){if(ms-last>=32){if(playing)t+=Math.min(.1,(ms-last)/1000)* +$('speed').value;let dt=Math.min(.1,(ms-last)/1000);last=ms;space(ms);if(mode===4)braking(dt);else if(mode){beach(ms);graph()}}requestAnimationFrame(frame)}
+setup(1);requestAnimationFrame(frame)
+</script></html>
