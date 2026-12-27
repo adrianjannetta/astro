@@ -1,0 +1,50 @@
+name: Prepare planetary ephemerides
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Month or exact UTC epoch
+        type: choice
+        options: [month, date]
+        default: month
+      value:
+        description: YYYY-MM or YYYY-MM-DDTHH:MM (UTC)
+        required: true
+  schedule:
+    - cron: '20 5 1 * *'
+permissions:
+  contents: write
+concurrency:
+  group: planetary-data
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install numpy matplotlib pillow
+      - name: Retrieve Horizons data
+        env:
+          MODE: ${{ inputs.mode }}
+          VALUE: ${{ inputs.value }}
+        run: |
+          cd planetary-appearance
+          if [ "$MODE" = date ]; then
+            python prepare_data.py --date "$VALUE"
+          elif [ "$MODE" = month ]; then
+            python prepare_data.py --month "$VALUE"
+          else
+            python prepare_data.py --month "$(date -u +%Y-%m)"
+            python prepare_data.py --month "$(date -u -d 'next month' +%Y-%m)"
+          fi
+      - name: Commit cache
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add planetary-appearance/data/*.json
+          if ! git diff --cached --quiet; then
+            git commit -m 'Update planetary ephemerides'
+            git push
+          fi
