@@ -1,0 +1,221 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Stellar Motion Explorer</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#070e1b;color:#eff5ff;font:14px/1.5 system-ui,sans-serif;--c:#63e3da;--b:#25354e;--m:#a6b7ce;font-variant-numeric:tabular-nums}main{max-width:1580px;margin:auto;padding:22px 3%}header,nav,.row,.tools,.transport,label,.stats{display:flex;align-items:center;gap:10px}header,.row,label{justify-content:space-between}h1{font-size:clamp(20px,2vw,30px);letter-spacing:-1px;margin:0;font-weight:650}button,select{color:inherit;font:inherit;background:#142138;border:1px solid #30415b;border-radius:8px;padding:8px 12px;cursor:pointer}button:hover,select:hover{border-color:var(--c)}svg{vertical-align:middle}button svg{margin-right:6px}nav{border-bottom:1px solid var(--b);margin:18px 0;gap:20px}nav button{background:none;border:0;color:var(--m);padding:12px 8px;border-radius:0;border-bottom:3px solid transparent;font-weight:600}nav .active{color:var(--c);border-color:currentColor}section{display:grid;grid-template-columns:minmax(0,1fr) 286px;gap:16px}article,aside,details{border-radius:15px;border:1px solid var(--b);background:#0e192b;overflow:hidden}article{display:flex;flex-direction:column}#plots{display:flex;flex:1;min-height:clamp(370px,50vh,660px);background:#040b18}figure{margin:0;position:relative;flex:1;min-width:0}figure+figure{border-left:1px solid var(--b)}canvas{position:absolute;width:100%;height:100%}aside{padding:18px}h2{margin:0;font-size:17px}h3{font-size:11px;letter-spacing:1.6px;color:var(--m);text-transform:uppercase;margin:17px 0 9px}hr{border:none;border-top:1px solid var(--b);margin:16px 0}output,a{color:var(--c)}input{accent-color:var(--c);cursor:pointer}input[type=range]{width:100%;margin:9px 0 12px;height:5px}input[type=checkbox]{width:16px;height:16px;margin:0}label.check{justify-content:start;margin:9px 0;color:#d6e2f2}.stats{border-block:1px solid var(--b);padding:15px 0;gap:0}.stats div{flex:1;text-align:center;color:var(--m);font-size:13px}.stats div+div{border-left:1px solid var(--b)}strong{display:block;font-size:20px;font-weight:550;color:white}.transport{padding:16px;flex-wrap:wrap}.transport input{flex:1;min-width:85px;margin:0}.transport button{height:39px;padding:6px 11px}.transport svg{margin:0}#play{background:var(--c);color:#081628;border:0;width:45px}small,p,summary{color:var(--m)}p{margin:9px 0;font-size:13px}details{margin-top:15px;padding:14px 20px}summary{cursor:pointer;color:#dce8fa;font-weight:600}details p{font-size:15px;max-width:95ch}.link{color:var(--c);background:none;border:0;padding:0;font-size:13px}aside select{width:100%;margin:5px 0}#layers{display:flex;gap:15px;flex-wrap:wrap;padding:0 16px}#layers label{font-size:13px}#layers input{accent-color:currentColor;color:inherit}.pair{display:flex;gap:5px}.pair button{flex:1;padding:6px;font-size:13px}.on{background:#143b44;color:var(--c);border-color:var(--c)}[hidden]{display:none!important}#data .row{font-size:13px;margin:5px 0;color:var(--m)}b{color:white;font-weight:550}#clock{min-width:66px;text-align:center}#focus:checked+span{color:var(--c)}
+@media(max-width:1050px){section{grid-template-columns:minmax(0,1fr) 240px}aside{padding:13px}nav{gap:6px}.transport{gap:6px;padding:12px}.stats strong{font-size:17px}}
+@media(max-width:900px){section{display:flex;flex-direction:column}nav{display:grid;grid-template-columns:1fr 1fr}nav button{padding:7px 0}.tools span{display:none}.tools svg{margin:0}main{padding:13px}#plots{min-height:420px}}
+@media(max-width:640px){#plots{flex-direction:column}figure{min-height:325px}figure+figure{border:0;border-top:1px solid var(--b)}#plots:has(figure[hidden]) figure{min-height:440px}.stats{flex-wrap:wrap;row-gap:8px}.stats div{flex-basis:50%}.stats div:nth-child(3){border:none}.transport input{flex-basis:100%;order:-1}.transport{justify-content:space-between}.transport button,.transport select{padding:6px}.tools{gap:4px}.tools button{padding:7px}nav button{font-size:13px}header .row{gap:5px}header .row svg{width:28px}h1{font-size:18px}nav svg{display:none}}
+@media(min-width:901px){aside{padding:14px 16px}aside hr{margin:10px 0}aside h3{margin:10px 0 6px}aside label.check{margin:6px 0}aside input[type=range]{margin:7px 0 9px}aside select{padding:5px}main{padding-top:14px}nav{margin:10px 0 14px}}
+body.compact section{grid-template-columns:1fr}body.compact aside{display:none}
+</style>
+<main>
+<header><div class=row><svg width="44" height="44" viewBox="0 0 48 48"><ellipse cx="24" cy="25" rx="23" ry="10" transform="rotate(-36 24 25)" stroke="#65e4de" stroke-width="1.8" fill="none"/><path fill="#fff" d="M24 5Q25 23 40 24Q25 25 24 43Q23 25 8 24Q23 23 24 5"/><circle cx="40" cy="11" r="3.5" fill="#65e4de"/></svg><h1>Stellar Motion Explorer</h1></div><div class=tools><button id=toggle title="Toggle controls"><span>Controls</span></button><button id=save title="Export PNG"><span>Export PNG</span></button><button id=full title="Full screen"><span>Full screen</span></button></div></header>
+<nav></nav>
+<section><article><div id=plots><figure><canvas id=geo aria-label="Earth orbit and sight lines"></canvas></figure><figure><canvas id=sky aria-label="Apparent stellar motion"></canvas></figure></div>
+<div id=layers></div><div class=stats id=stats></div>
+<div class=transport><button id=reset title="Return to start"></button><button id=play title="Play"></button><button id=step>+6 months</button><input id=time aria-label="Time in years" type=range min=0 max=1 step=.0001 value=0><output id=clock></output><select id=speed aria-label="Playback speed"><option value=.25>0.25×</option><option value=.5>0.5×</option><option selected value=1>1×</option><option value=2>2×</option><option value=5>5×</option><option value=10>10×</option></select></div></article>
+<aside><div class=row><h2>Controls</h2><button id=defaults class=link>Reset view</button></div><hr><div id=controls></div></aside></section>
+<details open><summary id=hint></summary><div id=info></div></details>
+</main>
+<script>
+'use strict'
+const $=id=>document.getElementById(id),tau=Math.PI*2,rad=tau/360,{sin,cos,abs,min,max,hypot}=Math,
+teal='#63e3da',gold='#ffbe69',blue='#71adff',grey='#a5bad4',white='#edf6ff',seasons=[teal,gold,'#cc9cff','#79aeff'],
+names=['Annual parallax','Parallactic ellipse','Combined motion','Real stars'],
+catalog=[
+['Proxima Centauri',217.392,-62.68,768.064,-3782,769.43,-22.2,'A nearby red dwarf with a large annual wobble.'],
+['Barnard’s Star',269.452,4.693,546.976,-801.55,10362.39,-110.47,'Compare the distance travelled in one year with the width of its ellipse.'],
+['61 Cygni A',316.725,38.749,286.156,4138.2,3206.8,-65.83,'Bessel measured the parallax of 61 Cygni in 1838.'],
+['Sirius',101.287,-16.716,378.9,-546.01,-1223.07,-5.5,'A bright binary. The model leaves out orbital motion.'],
+['Vega',279.235,38.784,130.23,200.94,286.23,-13.9,'Look for a broad ellipse at this high ecliptic latitude.'],
+['Arcturus',213.915,19.182,88.83,-1093.45,-1999.4,-5.19,'Its annual drift is much larger than its parallax.'],
+['Polaris',37.955,89.264,7.54,44.48,-11.85,-17,'Close to the celestial pole. This example uses the Hipparcos parallax.'],
+['Betelgeuse',88.793,7.407,5.95,26.42,9.60,21.91,'Its distance is uncertain. This is one illustrative estimate.']]
+const icon=d=>'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+d+'</svg>',path=d=>icon('<path d="'+d+'"/>')
+$('toggle').insertAdjacentHTML('afterbegin',path('M3 6h8m4 0h6M3 17h3m4 0h11M11 3h4v6h-4zM6 14h4v6H6z'));$('toggle').onclick=()=>{$('toggle').classList.toggle('on',document.body.classList.toggle('compact'))};$('save').insertAdjacentHTML('afterbegin',path('M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5'))
+$('full').insertAdjacentHTML('afterbegin',path('M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6'))
+$('reset').innerHTML=path('M3 10a9 9 0 1 1 2 8M3 4v6h6')
+const icons=[path('M3 20 12 3l9 17ZM12 3v17'),icon('<ellipse cx="12" cy="12" rx="11" ry="6" transform="rotate(-30 12 12)"/>'),path('M2 17C13 17 11 3 6 9S12 21 22 5'),path('M12 2Q13 11 22 12Q13 13 12 22Q11 13 2 12Q11 11 12 2Z')]
+document.querySelector('nav').innerHTML=names.map((n,i)=>'<button>'+icons[i]+n+'</button>').join('')
+const tabs=[...document.querySelectorAll('nav button')]
+let raf,mode=0,s,t=0,playing=false,last,locked=0,cam=.5,tilt=.36,drag,handle
+const fmt=x=>+x.toFixed(4),arc=x=>fmt(x)+'″',lineRow=(k,v)=>'<div class=row>'+k+'<b>'+v+'</b></div>'
+function init(i){
+ mode=i;t=locked=0;cam=.5;tilt=.36;pause()
+ s={distance:5,lat:i?35:0,mu:.32,pa:75,years:i<2?1:4,star:4,construction:true,previous:true,grid:true,autoFit:0,lock:false,par:true,proper:true,both:true,dots:false,marks:true,vector:true,orbit:true,cadence:3,frame:0,zoom:1}
+ tabs.forEach((b,j)=>{b.className=i===j?'active':'';b.setAttribute('aria-pressed',i===j)})
+ $('geo').parentElement.hidden=i>1;$('geo').style.cssText=i===1?'touch-action:none;cursor:grab':''
+ $('hint').textContent=['Why is the full shift twice the parallax?','Why does the shape change?','How can we separate the two motions?','What can we learn from a star’s motion?'][i]
+ $('info').innerHTML='<p>'+[
+ 'Start at zero and advance six months. Earth moves across a baseline of 2 AU. The star moves to the opposite end of its apparent path. The parallax p is half this full angular shift. In parsecs, d = 1 / p when p is in arcseconds. Try doubling the distance with the scale locked.',
+ 'Drag the star up or down to change its ecliptic latitude β. Drag elsewhere to rotate the orbital view. The coloured points match observations three months apart. A circular orbit projects to an ellipse with semi-axes p and p |sin β|. Try 0° and 90°, then change the sign of β to reverse the apparent motion.',
+ 'Compare observations exactly a year apart. Earth returns to the same orbital position, so the separation gives one year of proper motion. Remove this drift to recover the ellipse. Position angle is measured from ecliptic north towards east. Try annual sampling to see why it misses the wobble.',
+ 'Select a star and remove proper motion to inspect its annual parallax. The sky is north up and east left. The RA component includes cos δ. Tangential speed in km/s is 4.74047 × proper motion in arcseconds per year × distance in parsecs. Negative radial velocity means approach. Radial velocity is shown for context only.'
+ ][i]+'</p><p>Model assumptions include a circular Earth orbit, a small field and stationary reference stars. Time starts at Earth’s ecliptic longitude 0°. '+(i<3?'The model star is at ecliptic longitude 90°. ':'Rounded catalogue values are illustrative. Binary orbits, perspective acceleration and measurement errors are omitted. ')+'At 1×, one year takes 10 seconds. The star field is simulated.</p>'
+ controls();update()
+}
+function range(k,title,a,b,step){return '<label for="'+k+'">'+title+'<output id="o'+k+'"></output></label><input type=range id="'+k+'" min="'+a+'" max="'+b+'" step="'+step+'" value="'+s[k]+'">'}
+function check(k,title,c=''){return '<label class=check style="color:'+c+'"><input type=checkbox id="'+k+'" '+(s[k]?'checked':'')+'>'+title+'</label>'}
+function controls(){
+ let i=mode
+ $('layers').innerHTML=i<2?'':check('par','Parallax',gold)+check('proper','Proper motion',blue)+check('both','Combined',teal)
+ $('controls').innerHTML=(i===3?'<select id=star aria-label="Star">'+catalog.map(([n],j)=>'<option value="'+j+'" '+(s.star===j?'selected':'')+'>'+n+'</option>').join('')+'</select><div id=data></div>':range('distance','Star distance',1,100,.5)+(i?range('lat','Ecliptic latitude',-90,90,1):'')+(i===2?range('mu','Proper motion',0,12,.01)+range('pa','Position angle',0,360,1):''))+
+ (i===1?'<div class=pair><button data-lat="0">0°</button><button data-lat="45">45°</button><button data-lat="90">90°</button></div>':'')+
+ (i>1?range('years','Duration',1,50,1)+'<h3>Subtract from observations</h3><div class=pair><button id=rm>Proper motion</button><button id=rp>Parallax</button></div><p id=frame></p>':'')+
+ '<h3>Display</h3>'+(i<2?check('construction','Construction lines')+check('previous','Previous observations'):'')+check('grid','Angular grid')+(i<2?'<h3><label for="autoFit">Angular scale</label></h3><select id="autoFit"><option value="0">Fixed scale</option><option value="1">Auto-fit to path</option></select>':check('lock','Lock angular scale'))+
+ (i<2?range('zoom','Sky magnification',.1,4,.1)+'<p>'+(i?'Drag the star to change its latitude. Drag the background to rotate.':'The orbital diagram exaggerates the angle. Sky measurements use arcseconds (″).')+'</p>':check('dots','Observation points')+'<select aria-label="Observation interval" id=cadence><option value=1>Monthly</option><option selected value=3>Quarterly</option><option value=6>Six-monthly</option><option value=12>Annually</option></select>'+check('marks','Year markers')+check('vector','Proper motion vector')+check('orbit','Earth orbit inset'))
+ for(let el of document.querySelectorAll('aside input,aside select,#layers input'))el.oninput=()=>{
+ let k=el.id;s[k]=el.type==='checkbox'?el.checked:+el.value
+ if(k==='lock')locked=s.lock?currentScale/s.zoom:0
+ if(k==='cadence')s.dots=$('dots').checked=true
+ update()}
+ document.querySelectorAll('[data-lat]').forEach(b=>b.onclick=()=>{$('lat').value=s.lat=+b.dataset.lat;update()})
+ if(i>1)for(let [j,k] of ['rm','rp'].entries())$(k).onclick=()=>{s.frame=s.frame===j+1?0:j+1;update()}
+}
+let p,mx,my,mu,lat,star,currentScale,px,py
+function update(){
+ star=catalog[s.star];let real=mode===3
+ p=real?star[3]/1000:1/s.distance;lat=s.lat*rad
+ mx=real?star[4]/1000:mode===2?s.mu*sin(s.pa*rad):0
+ my=real?star[5]/1000:mode===2?s.mu*cos(s.pa*rad):0;mu=hypot(mx,my)
+ let a=star[1]*rad,d=star[2]*rad,e=23.4393*rad
+ px=real?[-sin(a),cos(e)*cos(a)]:[-1,0]
+ py=real?[-sin(d)*cos(a),-sin(d)*sin(a)*cos(e)+cos(d)*sin(e)]:[0,-sin(lat)]
+ if(real){
+ lat=Math.asin(sin(d)*cos(e)-cos(d)*sin(e)*sin(a))
+ $('data').innerHTML=lineRow('Distance',fmt(1/p)+' pc · '+(3.26156/p).toFixed(2)+' ly')+lineRow('RA* / Dec (mas/yr)',star[4]+' / '+star[5])+lineRow('Radial speed',star[6]+' km/s')+lineRow('Ecliptic latitude',(lat/rad).toFixed(1)+'°')+'<p>'+star[7]+' <a target=_blank rel=noopener href="https://en.wikipedia.org/wiki/'+['Proxima_Centauri','Barnard%27s_Star','61_Cygni','Sirius','Vega','Arcturus','Polaris','Betelgeuse'][s.star]+'">Data reference ↗</a></p>'
+ }
+ for(let [k,u] of Object.entries({distance:' pc',lat:'°',mu:'″/yr',pa:'°',years:' yr',zoom:'×'}))if($('o'+k))$('o'+k).textContent=s[k]+u
+ if(mode>1){$('rm').className=s.frame===1?'on':'';$('rp').className=s.frame===2?'on':'';$('frame').textContent=['Showing observed motion','Showing parallax alone','Showing proper motion alone'][s.frame]
+ for(let k of ['both','proper','par','vector'])$(k).disabled=!!s.frame}
+ let fields=[['Parallax',arc(p)],...([ [['Full shift',arc(2*p)],['Distance',s.distance+' pc'],['Light-years',(3.26156/p).toFixed(2)+' ly']], [['Semi-major axis',arc(p)],['Semi-minor axis',arc(abs(p*sin(lat)))],['Latitude',s.lat+'°']] ][mode]||[['Proper motion',arc(mu)+'/yr'],['Total drift',arc(mu*s.years)],['Tangential speed',(4.74047*mu/p).toFixed(1)+' km/s']])]
+ $('stats').innerHTML=fields.map(([k,v])=>'<div>'+k+'<strong>'+v+'</strong></div>').join('')
+ $('time').max=s.years;t=min(t,s.years);draw()
+}
+let c,w,h,ratio=1
+function line(points,color,width=1,dash=[]){c.beginPath();for(let [x,y] of points)c.lineTo(x,y);c.strokeStyle=color;c.lineWidth=width;c.setLineDash(dash);c.stroke();c.setLineDash([])}
+function dot(x,y,r,color,outline){c.beginPath();c.arc(x,y,r,0,tau);c.fillStyle=color;c.fill();if(outline){c.strokeStyle=outline;c.lineWidth=1.4;c.stroke()}}
+function label(txt,x,y,color=grey,align='center',size=12){c.fillStyle=color;c.textAlign=align;c.font='500 '+size+'px system-ui';c.fillText(txt,x,y)}
+function glow(x,y,r,col){let g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,col+'bb');g.addColorStop(.25,col+'37');g.addColorStop(1,col+'00');dot(x,y,r,g)}
+function beacon(x,y,col=teal){glow(x,y,36,col);for(let j=0;j<4;j++){c.save();c.translate(x,y);c.rotate(j*tau/4);c.fillStyle='#efffffcc';c.beginPath();c.moveTo(-1.7,0);c.lineTo(0,16);c.lineTo(1.7,0);c.fill();c.restore()}dot(x,y,5,white);dot(x,y,12,'transparent',col)}
+function sun(x,y,r){glow(x,y,r*4,gold);let g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'#fffce0');g.addColorStop(.8,'#ffce69');g.addColorStop(1,'#ff932e');dot(x,y,r,g)}
+function earth(x,y,r){glow(x,y,2*r,blue);let g=c.createRadialGradient(x-r*.45,y-r*.35,0,x,y,r);g.addColorStop(0,'#bcffff');g.addColorStop(.6,'#338ae3');g.addColorStop(1,'#103972');dot(x,y,r,g,'#86d6ff')}
+const sample=(n,f)=>Array.from({length:n+1},(_,j)=>f(j/n))
+function setup(id,title,sub){
+ let el=$(id);w=el.clientWidth;h=el.clientHeight
+ if(!w||!h)return false
+ let W=Math.round(w*ratio),H=Math.round(h*ratio)
+ if(el.width!==W||el.height!==H){el.width=W;el.height=H}
+ c=el.getContext('2d');c.setTransform(ratio,0,0,ratio,0,0)
+ let g=c.createRadialGradient(w*.45,h*.5,0,w*.5,h*.5,max(w,h)*.7);g.addColorStop(0,'#101f39');g.addColorStop(1,'#040a15');c.fillStyle=g;c.fillRect(0,0,w,h)
+ let seed=id==='geo'?415:912;function rand(){return (seed=seed*16807%2147483647)/2147483647}
+ for(let i=0;i<w*h/490;i++){let x=rand()*w,y=rand()*h,r=.3+rand()**7*1.6,col=[white,blue,'#ffe1b8','#e2eaff'][i%4];c.globalAlpha=(.35+rand()*.65)*(id==='geo'?.52:1);if(r>1.4)glow(x,y,5*r,col);dot(x,y,r,col)}
+ c.globalAlpha=1;c.fillStyle='#07101eee';c.fillRect(0,0,w,54);label(title,17,23,white,'left',15);label(sub,17,42,grey,'left',11);return true
+}
+function geometry(){
+ if(!setup('geo',mode?'Earth’s orbit in 3D':'View from above',mode?'Drag to rotate  ·  distances exaggerated':'Ecliptic plane  ·  angles exaggerated'))return
+ let x=w/2,y=h*.74,R=min(w*.29,h*.18),u=t*tau
+ if(!mode){
+ let Y=90+(h*.17)*5/(s.distance+4),L=y-Y
+ Y=min(Y,y-R-39);L=y-Y
+ let A=[x,Y],S=[x,y],E=[x+R*cos(u),y-R*sin(u)]
+ if(s.construction){
+ for(let side of [-1,1])line([[x+side*R,y],A,[x-side*R*(Y-54)/L,54]],grey+'88',1,[5,5])
+ line([A,S],grey,1,[4,4]);line([[x-R,y],[x+R,y]],grey)
+ let ang=Math.atan(R/L),r=min(60,L*.42)
+ line(sample(36,j=>[x+r*sin(ang*j),Y+r*cos(ang*j)]),gold,2);label('p',x+9+r*sin(ang*.65),Y+r+15,gold,'center',16)
+ label('1 AU',x+R*.51,y+17)
+ }
+ dot(x,y,R,'#5599ff09','#527296')
+ line([E,A,[x+(x-E[0])*(Y-54)/(E[1]-Y),54]],teal,1.7)
+ for(let j of [0,1])dot(x+(1-2*j)*R,y,4,seasons[j])
+ sun(x,y,12);label('Sun',x,y+31,gold)
+ beacon(...A);label('Target star',x+22,Y+4,teal,'left',13)
+ earth(...E,8);label('Earth',E[0]+(cos(u)>0?13:-13),E[1]+(sin(u)<-.5?2:-10),blue,cos(u)>0?'left':'right',13)
+ }else{
+ y=h/2+20;R=min(w*.235,(h-100)*.255)
+ function proj(a,b,z){return [x+R*(a*cos(cam)-b*sin(cam)),y-R*((a*sin(cam)+b*cos(cam))*sin(tilt)+z*cos(tilt))]}
+ const orbit=sample(120,j=>proj(cos(tau*j),sin(tau*j),0)),E=proj(cos(u),sin(u),0)
+ handle=proj(0,1.75*cos(lat),1.75*sin(lat))
+ c.beginPath();orbit.forEach(v=>c.lineTo(...v));c.fillStyle='#549df422';c.fill();line(orbit,'#6490bf',1.4)
+ if(s.construction){line([proj(0,1.75,0),[x,y],handle],grey,1,[5,4]);line(sample(48,j=>proj(0,1.75*cos(j*lat),1.75*sin(j*lat))),teal,1,[3,4]);line([E,handle],teal,1.5)}
+ for(let j=0;j<4;j++)dot(...orbit[j*30],4,seasons[j])
+ sun(x,y,10);earth(...E,7);beacon(...handle);label('β = '+s.lat+'°',handle[0]+(handle[0]>w-85?-19:19),handle[1]+4,teal,handle[0]>w-85?'right':'left',13)
+ label('Sun',x,y+26,gold);label('Earth',E[0],E[1]-14,blue)
+ }
+}
+function nice(v){let a=10**Math.floor(Math.log10(v));return ([1,2,5,10].find(n=>a*n>=v)||10)*a}
+function sky(){
+ let advanced=mode>1,F=s.frame,years=s.years
+ if(!setup('sky',mode===3?star[0]:'View from Earth',advanced?['Observed position','Proper motion removed','Parallax removed'][F]+'  ·  '+(mode===3?'equatorial':'ecliptic')+' coordinates':'Apparent position against distant stars'))return
+ let X=w/2,Y=h/2+10,dx=F===1?0:mx*years,dy=F===1?0:my*years,q=F===2?0:p
+ let scale=min((w-100)/max(.000001,abs(dx)+2*q),(h-148)/max(.000001,abs(dy)+2*q*(mode===3?1:abs(sin(lat)))))
+ if(!q&&!mu)scale=100
+ // A 5 pc reference keeps one arcsecond the same size as distance and latitude change.
+ if(!advanced&&!s.autoFit)scale=(mode===0?w-100:min(w-100,h-148)) / (2/5)
+ currentScale=locked?locked*s.zoom:scale*s.zoom
+ let z=currentScale
+ function pos(v,k=F){
+ let a=cos(tau*v),b=sin(tau*v),f=k===1?0:v,g=k===2?0:p
+ return [X+z*(dx/2-mx*f-g*(px[0]*a+px[1]*b)),Y+z*(dy/2-my*f-g*(py[0]*a+py[1]*b))]}
+ let spacing=nice(min(54,w*.12)/z),gap=spacing*z
+ c.save();c.beginPath();c.rect(0,54,w,h-54);c.clip()
+ if(s.grid){
+ for(let j=X%gap;j<w;j+=gap)line([[j,54],[j,h]],'#799bcc32')
+ for(let j=Y%gap;j<h;j+=gap)line([[0,j],[w,j]],'#799bcc32')
+ }
+ if(!advanced&&s.construction){
+ line([[X-z*p,Y],[X+z*p,Y]],grey,1,[4,4])
+ if(mode)line([[X,Y-z*p*sin(lat)],[X,Y+z*p*sin(lat)]],grey,1,[4,4])
+ else{
+ let r=z*p
+ for(let j of [-1,1])line([[X+j*r,Y+14],[X+j*r,Y+59]],grey,1,[3,3])
+ line([[X-r,Y+49],[X+r,Y+49]],gold,1.3)
+ for(let j of [-1,1])line([[X+j*r-5*j,Y+45],[X+j*r,Y+49],[X+j*r-5*j,Y+53]],gold)
+ label('2p = '+arc(2*p),X,Y+70,gold,'center',14)
+ if(r>37){label('6 months',X+r,Y-25,gold);label('Start',X-r,Y-25,teal)}
+ }}
+ function track(k,col,dash=[],end=years,width=1.7){line(sample(Math.max(2,Math.ceil(end*112)),j=>pos(j*end,k)),col,width,dash)}
+ if(advanced&&!F){
+ if(s.par)track(1,gold,[5,4],1)
+ if(s.proper)track(2,blue,[7,5])
+ if(s.vector&&mu){let B=pos(years,2),angle=Math.atan2(-my,-mx);line([pos(0,2),B],blue+'99');line([-.45,0,.45].map(j=>[B[0]-(j?10:0)*cos(angle+j),B[1]-(j?10:0)*sin(angle+j)]),blue,2)}
+ }
+ let col=[teal,gold,blue][F]
+ if(!advanced||F||s.both){track(F,col+'88',[],years,1.6);if(advanced||s.previous)track(F,col,[],t,2.6)}
+ if(advanced&&s.dots)for(let j=0;j<=years*12;j+=s.cadence)dot(...pos(j/12),3,'#09182a',col)
+ if(advanced&&s.marks&&F!==1&&mu*z*max(1,Math.ceil(years/8))>30)for(let j=0;j<=years;j+=Math.max(1,Math.ceil(years/8))){let [a,b]=pos(j);dot(a,b,3.5,col);label(j+'y',a,b-13,white)}
+ if(!advanced)for(let j=0;j<4;j+=mode?1:2)dot(...pos(j/4),4.5,seasons[mode?j:j/2])
+ if(!advanced&&s.previous)for(let j=0;j<t*12;j++)dot(...pos(j/12),2.6,white)
+ let [a,b]=pos(t);beacon(a,b,col)
+ if(advanced&&s.orbit){let x=w-52,y=104;dot(x,y,43,'#071225e8');dot(x,y,31,'transparent','#57708d');sun(x,y,6);earth(x+31*cos(t*tau),y-31*sin(t*tau),5)}
+ c.restore()
+ let H=h-22
+ line([[16,H-5],[16,H],[16+gap,H],[16+gap,H-5]],white,1.5);label(arc(spacing),16+gap/2,H-10,white)
+ label('← E    N ↑',w-15,H,grey,'right')
+ if(a<0||a>w||b<54||b>h)label('Outside view · '+(advanced?'unlock scale':'zoom out or auto-fit'),X,74,gold)
+}
+function draw(){ratio=max(1,window.devicePixelRatio);$('time').value=t;$('clock').textContent=t.toFixed(2)+' yr';if(mode<2)geometry();sky()}
+function pause(){cancelAnimationFrame(raf);playing=false;$('play').innerHTML=icon('<path fill="currentColor" d="M6 3L20 12 6 21Z"/>');$('play').title='Play'}
+function tick(now){if(!playing)return;t+=min(.1,(now-last)/1000)*$('speed').value/10;last=now;if(t>=s.years){t=s.years;pause()}draw();if(playing)raf=requestAnimationFrame(tick)}
+$('play').onclick=()=>{if(playing)return pause();if(t>=s.years)t=0;playing=true;last=performance.now();$('play').innerHTML=path('M8 4v16M16 4v16');$('play').title='Pause';raf=requestAnimationFrame(tick)}
+$('time').oninput=()=>{pause();t=+$('time').value;draw()}
+$('reset').onclick=()=>{pause();t=0;draw()}
+$('step').onclick=()=>{pause();t=t>=s.years?.5:min(s.years,t+.5);draw()}
+$('defaults').onclick=()=>init(mode)
+tabs.forEach((b,i)=>b.onclick=()=>init(i))
+$('geo').onpointerdown=e=>{if(mode!==1)return;drag=[e.clientX,e.clientY,cam,tilt,s.lat,hypot(e.offsetX-handle[0],e.offsetY-handle[1])<28];$('geo').setPointerCapture(e.pointerId)}
+$('geo').onpointermove=e=>{if(!drag)return;let [x,y,a,b,l,isStar]=drag;if(isStar){$('lat').value=s.lat=Math.round(min(90,max(-90,l+(y-e.clientY)*.65)));update()}else{cam=a+(e.clientX-x)*.01;tilt=min(1.5,max(-1.5,b+(e.clientY-y)*.01));draw()}}
+$('geo').onlostpointercapture=()=>drag=null
+$('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{alert('Open the downloaded page in a browser and use its full-screen command.')}}
+document.onfullscreenchange=()=>$('full').querySelector('span').textContent=document.fullscreenElement?'Exit full screen':'Full screen'
+$('save').onclick=()=>{
+ ratio=3;if(mode<2)geometry();sky()
+ let list=mode<2?[$('geo'),$('sky')]:[$('sky')],out=document.createElement('canvas'),ctx=out.getContext('2d')
+ out.width=max(2100,list.reduce((v,e)=>v+e.width,0));out.height=390+max(...list.map(e=>e.height));ctx.fillStyle='#0e192b';ctx.fillRect(0,0,out.width,out.height);ctx.fillStyle=white;ctx.font='bold 53px system-ui';ctx.fillText('Stellar Motion Explorer   /   '+names[mode],45,84)
+ let x=(out.width-list.reduce((v,e)=>v+e.width,0))/2;for(let el of list){ctx.drawImage(el,x,135);x+=el.width}
+ ctx.font='38px system-ui';ctx.fillText([...$('stats').children].map(e=>e.firstChild.data+' '+e.lastChild.textContent).join('    ·    '),45,out.height-149,out.width-90)
+ ctx.fillStyle=teal;ctx.fillText('Time '+$('clock').textContent+(mode>1&&!s.frame?'     /     Amber — parallax      Blue — proper motion      Mint — combined':'') ,45,out.height-65,out.width-90)
+ let a=document.createElement('a');a.download=names[mode]+'.png';a.href=out.toDataURL();a.click();draw()
+}
+init(0);new ResizeObserver(draw).observe($('plots'))
+</script></html>
