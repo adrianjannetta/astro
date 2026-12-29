@@ -152,7 +152,7 @@ nav{gap:0;justify-content:space-between}nav button,nav button[aria-pressed]{padd
 <div class="sky"><div id="drawing"></div><div class="tool"><button id="pause">Ⅱ Pause</button><button id="slow">Slow motion</button><button id="labels">Labels</button><button id="tube">Tube</button></div></div>
 <div class="caption" id="explain" aria-live="polite"></div></section>
 <section><div class="row"><h2>Eyepiece view</h2><div class="switch" id="targets"><button>Moon</button><button>Saturn</button></div></div>
-<div class="viewer"><button style="left:10px;right:auto;font-size:12px;padding:5px" id="detail">Enlarge 6×</button><canvas width="900" height="900" aria-label="Simulated field of view. Drag to pan or use the arrow keys." tabindex="0"></canvas><button id="centre" title="Centre target" aria-label="Centre target">◎</button></div>
+<div class="viewer"><button style="left:10px;right:auto;font-size:12px;padding:5px" id="detail">Enlarge 6×</button><canvas id="mainEyepiece" width="900" height="900" aria-label="Simulated field of view. Drag to pan or use the arrow keys." tabindex="0"></canvas><button id="centre" title="Centre target" aria-label="Centre target">◎</button></div>
 <div class="stats"><div><small>Magnification</small><strong id="mag"></strong></div><div><small>True field</small><strong id="field"></strong></div><div><small>Exit pupil</small><strong id="exit"></strong></div></div>
 <div class="hide" id="quick"></div></section>
 </div>
@@ -166,11 +166,12 @@ nav{gap:0;justify-content:space-between}nav button,nav button[aria-pressed]{padd
 <div class="row" style="margin-top:13px"><small>Barlow lens</small><div class="switch" id="barlow"><button>None</button><button>2×</button><button>3×</button><button>5×</button></div></div></div>
 <div class="formula"><h2 id="calc"></h2><div class="math" id="math"></div><p id="lesson"></p><p style="margin-top:9px" id="tip"></p></div></section>
 <details id="activity"><summary>Try this · Five short experiments</summary>
-<p><button id="split">Split a double star</button> &nbsp; Start with 50 mm aperture. Increase it until two peaks appear, then turn up the seeing to 3″. Can you still see the gap?</p><p><button id="tryDrift">Watch Jupiter drift</button> &nbsp; Tracking starts off at 5× speed. Watch Jupiter move, then select 5 mm and press Centre. How does the time to the edge change? Switch tracking on to hold your view.</p>
 <p><button data-task="0">1 &nbsp; Follow the light</button> &nbsp; Switch between the three designs above. Which one sends light out through the side? Click any label to learn what the part does.</p>
 <p><button data-task="1">2 &nbsp; Double the aperture</button> &nbsp; Increase the aperture from 100 to 200 mm. Check the collecting area. Why does the Moon stay the same size?</p>
 <p><button data-task="2">3 &nbsp; Zoom in on Saturn</button> &nbsp; Start with 25 mm, then select 10 mm and 5 mm. Watch the rings grow. Switch to the Moon. Can you find the shortest whole-millimetre eyepiece that fits it all in?</p>
-<details><summary>Reveal the answers</summary><p>The Newtonian reflector uses a diagonal mirror to direct the beam sideways. Doubling the aperture quadruples the collecting area while the two focal lengths stay fixed. With the 1,000 mm telescope, 50° eyepiece field and no Barlow, a 10 mm eyepiece gives 100× and a 0.5° field, just enough for our model Moon.</p></details>
+<p><button id="tryDrift">4 &nbsp; Watch Jupiter drift</button> &nbsp; Tracking starts off at 5× speed. Watch Jupiter move, then select 5 mm and press Centre. How does the time to the edge change? Switch tracking on to hold your view.</p>
+<p><button id="split">5 &nbsp; Split a double star</button> &nbsp; Start with 50 mm aperture. Increase it until two peaks appear, then turn up the seeing to 3″. Can you still see the gap?</p>
+<details><summary>Reveal the answers</summary><ol><li>The Newtonian reflector uses a diagonal mirror to direct the beam sideways.</li><li>Doubling the aperture quadruples the collecting area. The Moon stays the same size because both focal lengths are unchanged.</li><li>A 10 mm eyepiece gives 100× and a 0.5° field, just enough for the model Moon.</li><li>Switching from 25 mm to 5 mm multiplies the magnification by five. Once centred, Jupiter takes one fifth as long to reach the edge at the same drift speed.</li><li>A larger aperture narrows the diffraction spots. At 3″ seeing, atmospheric blur merges the peaks of this 1.5″ pair.</li></ol></details>
 </details>
 <details><summary>How to read the simulation</summary>
 <p>Light arrives from the left. The animated dots trace the route of light from a distant point. Their speed is illustrative. The cutaways show idealised optics with exaggerated angles. Switching design keeps your aperture and effective focal length fixed for comparison. Custom settings can go beyond practical telescope designs.</p>
@@ -249,7 +250,7 @@ document.querySelectorAll('.part').forEach(el=>{el.onclick=()=>{$('explain').inn
 for(let k of ['tube','labels'])$(k).classList.toggle('hide',mode!==0)
 motion()
 }
-const cv=document.querySelector('canvas'),c=cv.getContext('2d'),moon=new Image(),sat=document.createElement('canvas'),q=sat.getContext('2d')
+const cv=$('mainEyepiece'),c=cv.getContext('2d'),moon=new Image(),sat=document.createElement('canvas'),q=sat.getContext('2d')
 sat.width=sat.height=1000;q.translate(500,500);q.rotate(-.32)
 function rings(i){q.save();q.scale(1,.34);for(let k=259;k<500;k++){q.strokeStyle=k<315?'#655e53':k<411?'#e6d3aa':k<426?'#362d25':'#b6aa93';q.globalAlpha=.72+.22*Math.sin(k*.33)**2;q.lineWidth=1.7;q.beginPath();q.arc(0,0,k,Math.PI*i,Math.PI*(i+1));q.stroke()}q.restore()}
 rings(1);q.save();q.beginPath();q.ellipse(0,0,218,197,0,0,7);q.clip()
