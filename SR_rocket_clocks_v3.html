@@ -1,0 +1,917 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090f1c">
+<meta name="description" content="Fly a relativistic rocket. Compare Earth and ship clocks, measure length contraction and explore simultaneity.">
+<title>Relativity Flight Lab</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='12' fill='%230f2134'/%3E%3Ccircle cx='24' cy='24' r='13' fill='none' stroke='%2354e3c5' stroke-width='3'/%3E%3Cellipse cx='24' cy='24' rx='22' ry='6' transform='rotate(-33 24 24)' fill='none' stroke='%23b8e6ff' stroke-width='2'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:dark;--panel:#101b2c;--muted:#a8bbd2;--line:#26364c;--teal:#60e2ca;--blue:#8bbdff;--gold:#ffc17c;--deep:#0a1525;--space:clamp(14px,1.3vw,20px);font-family:"Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;min-width:300px;background:#080f1c;color:#eef4fd;line-height:1.45;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+h1,h2,h3,dl,dd,p{margin:0}h1,h2,h3{font-weight:600;line-height:1.3;letter-spacing:-.015em}h1{font-size:1.37rem;letter-spacing:-.035em}h2{font-size:1.06rem}h3{font-size:1rem}
+button,a,select,input,summary{color:inherit;font:inherit;cursor:pointer;accent-color:var(--teal)}
+button,a,select{font-size:.9rem;text-decoration:none;font-weight:500;border:1px solid #304258;background:var(--deep);border-radius:8px;padding:9px 12px}
+button,a,.brand,.tools,.check,.navwrap,nav,.stage h2,summary,.scale,.graphToggle h2,.directions,#vectorLegend,.legend,.legend span,.moments,.timeHead,.telemetry,.field-top,.ends,.forecast dl div,.stage,.tracktitle,.plotHead,.guideHead,.graphToggle,.transport{display:flex;align-items:center;gap:8px}
+button,a{justify-content:center}button:hover,a:hover,select:hover{border-color:#5e7b98;color:white;background:#1b3047}button:disabled,input:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:2px solid var(--blue);outline-offset:3px}select{appearance:none;padding-right:34px;background:#111f32 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Cpath d='M3 6l5 5 5-5' fill='none' stroke='%23b7cce3' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 10px center}
+.icon{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+[hidden]{display:none!important}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}canvas{display:block;width:100%}
+header{background:#0c1524;border-bottom:1px solid var(--line)}main,.navwrap{width:min(calc(100% - clamp(32px,5vw,84px)),1480px);margin-inline:auto}
+.navwrap,.field-top,.ends,.timeHead,.directions,.forecast dl div,.stage,.tracktitle,.plotHead,.graphToggle,.guideHead{justify-content:space-between}
+.navwrap{min-height:74px;gap:18px}.mark{width:42px;height:42px;color:var(--teal)}.tools>*{padding:8px 10px;background:transparent;color:#d2e0f3}nav{gap:clamp(14px,2vw,34px);align-self:stretch}
+nav button,nav button:hover,#toggleGraphs,#toggleGraphs:hover{border:0;background:transparent;padding:0 2px;color:var(--muted);position:relative}nav button{white-space:nowrap;height:100%;font-size:.95rem}nav button:hover,nav button[aria-selected=true],#toggleGraphs,.graphToggle .icon,summary .icon:first-child{color:var(--teal)}nav button[aria-selected=true]:after{content:"";height:3px;position:absolute;inset:auto 0 0;background:currentColor;border-radius:4px 4px 0 0}
+main{display:grid;grid-template-columns:clamp(276px,22vw,320px) minmax(0,1fr);gap:clamp(16px,1.75vw,26px);padding:22px 0 38px;align-items:start}
+aside,.lab,.graph,.clock,.clock>div,.sim>div{min-width:0}.pane,dialog{border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+summary{list-style:none;font-weight:600}summary::-webkit-details-marker{display:none}#planner summary{padding:17px 19px;font-size:1.05rem}summary .icon:last-child{margin-left:auto;color:var(--muted);width:17px}details[open] summary .icon:last-child{transform:rotate(180deg)}
+#planChip{margin-left:auto;font-size:.81rem;color:var(--muted);font-weight:400}#planner[open] #planChip{display:none}
+.plannerBody{padding:0 19px 18px}.segmented{display:flex;gap:2px;background:#091422;border:1px solid var(--line);padding:3px;border-radius:9px}.segmented button{flex:1;min-height:33px;border:1px solid transparent;border-radius:6px;background:none;color:#b0bfd5;white-space:nowrap;padding:5px 9px}.segmented button[aria-pressed=true]{color:var(--teal);background:#153b3e;border-color:#27655e}.segmented button:hover{color:white}
+label[for=preset]{display:block;margin:16px 0 6px}label,.forecast dl{font-size:.9rem}#preset{width:100%}.settings{display:grid;gap:16px;margin:19px 0 15px}
+.number-wrap{display:flex;align-items:center;gap:5px;border:1px solid #30445d;background:var(--deep);color:var(--muted);font-size:.875rem;padding:4px 7px;border-radius:7px}.number-wrap input{width:4.1em;background:none;border:none;outline:0;text-align:right;color:#edf6ff;appearance:textfield;cursor:text;font-weight:600;padding:0}
+.number-wrap:focus-within{border-color:var(--teal)}input::-webkit-inner-spin-button,input::-webkit-outer-spin-button{appearance:none;margin:0}.ends{font-size:.76rem;color:#98adc5}.check{color:#c5d4e7;font-size:.87rem}.field .check{margin-top:10px}input[type=checkbox]{margin:0;width:16px;height:16px;flex:none}
+input[type=range]{display:block;appearance:none;width:100%;height:22px;margin:5px 0 0;background:transparent;--track:linear-gradient(to right,var(--teal) 0 var(--pct),#34475e var(--pct) 100%)}
+input[type=range]::-webkit-slider-runnable-track{height:4px;background:var(--track);border-radius:6px}input[type=range]::-webkit-slider-thumb{appearance:none;width:15px;height:15px;border-radius:50%;background:var(--teal);margin-top:-5.5px;box-shadow:0 0 0 4px #60e2ca18}
+input[type=range]::-moz-range-track{height:4px;background:var(--track);border-radius:6px}input[type=range]::-moz-range-thumb{border:0;background:var(--teal);width:15px;height:15px;border-radius:50%}
+.note,.meta,.axis,.legend,.frameStats small{font-size:.82rem;line-height:1.5;color:var(--muted)}.note{margin-top:9px}#validation,#limitNote,#mobileLimit{font-size:.87rem;color:var(--gold);margin:9px 0}#mobileLimit{display:none}
+.forecast{margin-top:var(--space);padding:17px 19px}.forecast h2{margin-bottom:13px}.forecast dl{display:grid;gap:9px}dt{color:var(--muted)}dd{font-weight:550}
+.clocks{display:grid;grid-template-columns:1fr 1fr .92fr;padding:19px 0;margin-bottom:var(--space)}
+.clock{display:flex;align-items:center;gap:clamp(12px,1.5vw,21px);padding:0 clamp(18px,2.2vw,36px)}.clock+.clock{border-left:1px solid var(--line)}
+.clock canvas{width:clamp(46px,4.5vw,65px);height:clamp(46px,4.5vw,65px);flex:none}.clock h2{font-size:.95rem;font-weight:550}.clock p{font-size:.81rem;color:var(--muted)}
+.digits{font-size:clamp(1.9rem,2.72vw,2.75rem);font-weight:550;letter-spacing:-.04em;line-height:1.22;white-space:nowrap;margin:2px 0}.digits small{font-size:.48em;font-weight:430;letter-spacing:0}.earth .digits,#trackEarth h3{color:var(--blue)}.ship .digits,#trackShip h3,.vkey{color:var(--teal)}.akey,.reunion .digits,.simReadings .digits{color:var(--gold)}.clocks.long .digits{font-size:clamp(1.25rem,2.02vw,2.06rem)}
+.viewer{overflow:hidden}.stage,.directions,.sim,.track,.scaleNote{background:var(--deep)}.stage{min-height:51px;padding:12px 22px 10px}.stage h2{gap:11px}#statusDot{width:8px;height:8px;background:var(--phase,var(--teal));border-radius:50%;box-shadow:0 0 0 4px #60e2ca16;flex:none}
+#scene{height:clamp(225px,18vw,295px)}.directions{padding:10px 22px 14px;min-height:46px;color:#c0cee1;font-size:.88rem;gap:14px;flex-wrap:wrap}#vectorLegend{gap:17px;flex:none}#vectorLegend span{display:flex;align-items:center;gap:7px}#vectorLegend span:before,.legend span:before{content:"";width:18px;height:0;border-top:2px solid currentColor;display:inline-block}#vectorLegend span:before{border-width:3px;border-radius:3px}
+.telemetry{display:grid;grid-template-columns:.73fr 1.13fr 1.2fr .92fr;align-items:start;gap:12px;background:#122034;border-block:1px solid var(--line);padding:14px 22px}.telemetry dt{font-size:.87rem}.telemetry dd{font-size:1.2rem;letter-spacing:-.02em;margin-top:3px}
+.player{padding:15px 22px 19px}.timeHead{color:var(--muted);font-size:.89rem}.timeHead b{color:#f2f8ff;font-weight:550}.rail{position:relative;height:24px;display:flex;align-items:center}
+#segments{display:flex;position:absolute;left:7px;right:7px;height:6px;border-radius:6px;overflow:hidden;pointer-events:none}#segments span{background:linear-gradient(to right,var(--phase) 0 var(--fill),color-mix(in srgb,var(--phase) 32%,#1a2d43) var(--fill));border-right:2px solid var(--panel)}#segments span:last-child{border:0}
+#scrub{--track:transparent;position:relative;margin:0;z-index:1;height:24px}#scrub::-webkit-slider-thumb{background:#f2fcff;box-shadow:0 0 0 3px #577991}
+#phaseLabels{margin-inline:7px;display:flex;align-items:center;font-size:.79rem;color:var(--muted);min-height:19px}#phaseLabels span{text-align:center;overflow:hidden;white-space:nowrap;min-width:0}#phaseLabels .here{color:var(--phase);font-weight:550}
+.transport{gap:9px;margin-top:15px;flex-wrap:wrap}.transport>*{height:40px}.scale{margin:0 auto 0 6px;font-size:.86rem;color:#bfd1e6}.scale .icon{width:16px}.transport select{font-size:.88rem}#playSpeed{min-width:80px}#play{background:var(--teal);color:#06241f;border-color:var(--teal);font-weight:680;min-width:102px}#play:hover{background:#8af0da}#reset{width:40px}
+.insight{margin-top:var(--space);display:flex;align-items:flex-start;gap:11px;color:#c6d6ea;font-size:.95rem;line-height:1.55;padding:14px 18px;border-radius:10px;background:#102538;border:1px solid #1d4055}.insight .icon{color:#86c8fb;margin-top:2px}
+.moments{margin:15px 0;flex-wrap:wrap;color:var(--muted);font-size:.88rem}.moments button{padding:6px 11px;color:#d9e6f8;font-size:.86rem}
+.graphToggle{margin:21px 0 11px}#graphs{display:grid;grid-template-columns:1fr 1fr;gap:var(--space)}.graph{padding:15px 17px}.plotHead{min-height:36px;flex-wrap:wrap}.graph .segmented button,#frameChoice button{min-height:26px;padding:4px 9px;font-size:.82rem}.legend{margin:7px 0;min-height:22px;flex-wrap:wrap;gap:5px 16px}.legend span{gap:6px}.legend span:before{border-color:var(--teal)}.legend .blue:before{border-color:var(--blue);border-style:dashed none none}.legend .gold:before{border-color:var(--gold)}.graph canvas,#diagram{height:192px;touch-action:pan-y;cursor:crosshair}.axis{text-align:center}
+.track{position:relative}.track+.track{border-top:1px solid var(--line)}.tracktitle{position:absolute;inset:12px 21px auto;font-size:.93rem;font-weight:550}.tracktitle h3{font-size:inherit}.track canvas{height:174px}.single canvas{height:270px}.scaleNote{padding:6px 21px 12px;margin:0}.frameStats{grid-template-columns:repeat(3,minmax(0,1fr))}.sim{display:grid;grid-template-columns:1.18fr 1fr;gap:22px;padding:7px 22px 20px;border-bottom:1px solid var(--line)}
+#diagram{height:clamp(260px,22vw,345px)}.simReadings{padding:10px 0}.simReadings .digits{margin:8px 0}#simInsight{color:#c5d7f0;font-size:.93rem}table{margin:18px 0 12px;width:100%;border-collapse:collapse;font-size:.87rem}caption{text-align:left;margin-bottom:9px;font-weight:600}th,td{border-bottom:1px solid var(--line);padding:8px 2px;text-align:right}th{color:var(--muted);font-weight:500}th:first-child{text-align:left}td:nth-child(2){color:var(--blue)}td:nth-child(3){color:var(--gold)}
+dialog{width:min(665px,94vw);padding:0;max-height:88dvh;color:inherit;overflow:auto;box-shadow:0 18px 80px #020a18a8}dialog::backdrop{background:#020917cf}.guideHead{position:sticky;top:0;background:var(--panel);padding:15px 22px;border-bottom:1px solid var(--line)}.guideBody{padding:19px 23px 25px;color:#c7d6e9;line-height:1.62}.guideBody b,.guideBody h3,dialog summary{color:#eef5ff}.guideBody li+li{margin-top:10px}dialog details{border-top:1px solid var(--line);padding:13px 0}dialog summary:before{content:"+";color:var(--teal)}dialog details[open] summary:before{content:"−"}dialog p{margin-top:10px}dialog a{display:inline;padding:0;background:none;border:none;color:var(--blue);text-decoration:underline;font-size:inherit}.formula{color:var(--teal);font-size:1.1rem}
+@media(max-width:1200px){
+.navwrap,main{width:calc(100% - 36px)}.navwrap{gap:15px}h1{font-size:1.22rem}.mark{width:35px}#download span{display:none}nav{gap:17px}nav button{font-size:.88rem}nav .icon{display:none}
+.clock{padding-inline:17px;gap:12px}.clock canvas{width:42px;height:42px}.digits{font-size:1.9rem}.telemetry dt{font-size:.81rem}.graph{padding-inline:13px}.directions{font-size:.82rem;gap:6px}.transport{gap:7px}#play{min-width:90px}.scale{font-size:.81rem}.sim{gap:14px}
+}
+@media(max-width:1040px){
+.navwrap{min-height:65px}.long{display:none}nav .icon{display:block}main{grid-template-columns:242px minmax(0,1fr);gap:14px;padding-top:16px}.plannerBody,#planner summary,.forecast{padding-inline:14px}.clock canvas{display:none}.clocks{padding-block:15px;grid-template-columns:.96fr .96fr 1.15fr}
+.player,.directions,.stage,.telemetry,.sim{padding-inline:15px}#graphs,.sim{grid-template-columns:1fr}.segmented button{padding-inline:7px}.scale{margin-left:0}.scale .icon{display:none}.transport select{font-size:.83rem}
+}
+@media(max-width:820px){
+.navwrap,main{width:calc(100% - 28px)}.navwrap{flex-wrap:wrap;gap:0;padding-top:9px}nav{order:3;flex:1 0 100%;height:47px;justify-content:space-evenly}main{display:block;padding-top:12px}.tools{gap:5px}.tools>*{padding:7px}.brand{gap:6px}#planner{margin-bottom:12px}#planner summary{padding-block:12px}.settings{grid-template-columns:repeat(2,minmax(0,1fr))}
+.forecast{display:none}.lab:after{content:attr(data-forecast);display:block;margin-top:17px;font-size:.85rem;color:var(--muted)}#mobileLimit{display:block}.clocks{margin-bottom:12px}.clocks:not(.long) canvas{display:block;width:35px;height:35px}.clock{padding-inline:12px}.digits{font-size:1.8rem}#graphs{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}.graph canvas{height:175px}
+}
+@media(max-width:630px){
+.clocks:not(.long) canvas{display:none}.settings{grid-template-columns:1fr}.clock h2{font-size:.85rem}.digits{font-size:clamp(1.23rem,5vw,1.74rem)}.clocks.long .digits{font-size:clamp(1.07rem,4.1vw,1.4rem)}.clock p{font-size:.76rem}.stage{flex-wrap:wrap;gap:6px}.stage h2{font-size:.94rem}
+#scene{height:201px}.telemetry:not(.frameStats){grid-template-columns:1fr 1fr;gap:11px}.telemetry dd{font-size:1.09rem}.tracktitle{inset:11px 14px auto;font-size:.84rem}.track canvas{height:162px}.single canvas{height:218px}.frameStats dt{min-height:2.9em;line-height:1.3}.frameStats small{font-size:.75rem}.frameStats dd{font-size:.99rem}
+.transport{display:grid;grid-template-columns:auto auto 1fr auto;gap:9px;margin-top:11px}.scale{grid-column:3/-1;justify-self:end;margin:0}#mode{grid-column:1/4}#playSpeed{grid-column:4}#phaseLabels{font-size:.73rem}.insight{font-size:.89rem;padding:12px}.clocks.long .digits small{display:block}.directions{min-height:70px}.timeHead{font-size:.82rem}
+}
+@media(max-width:455px){
+nav{gap:7px;justify-content:space-between}nav button{font-size:.85rem;gap:6px}h1{font-size:1.07rem}.tools>*{padding:6px;font-size:.81rem}.tools .icon{width:16px}.clock h2{font-size:.77rem;line-height:1.18}.clock p{font-size:.70rem;line-height:1.2}.clock{padding-inline:9px;align-items:flex-start}.clocks{padding-block:13px;grid-template-columns:1fr 1fr 1.12fr}
+.digits{font-size:clamp(1.12rem,5.35vw,1.5rem);margin:5px 0}.digits small{font-size:.56em}.stage,.player,.telemetry,.sim,.directions{padding-inline:13px}
+#vectorControl{gap:5px;font-size:.76rem}#vectorLegend,.telemetry dt,table{font-size:.79rem}.long .digits{letter-spacing:-.055em}.simReadings .digits{font-size:1.8rem}.graph .segmented button{padding-inline:6px}
+}
+@media(max-width:370px){
+nav .icon{display:none}.mark{width:28px}h1{font-size:1rem}.clock{padding-inline:6px}.clock h2{font-size:.72rem}.clock p{font-size:.68rem}.clock .digits{font-size:1.05rem}.clock .digits small{display:block}.clocks.long .digits{font-size:.92rem}.frameStats dd{font-size:.88rem}.transport{gap:6px}.scale{font-size:.75rem}.tools{gap:3px}.tools>*{padding:5px}.telemetry{gap:8px}#planChip{font-size:.72rem}
+}
+
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6C9 4 5 4 2 5v15c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1v15"/></symbol>
+<symbol id="i-trip" viewBox="0 0 24 24"><path d="M3 19h11a4 4 0 0 0 0-8H9a3 3 0 1 1 0-6h9M18 2a3 3 0 1 0 .1 0ZM3 16a3 3 0 1 0 .1 0Z"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18M4 19C6 10 17 14 19 4M3 6l16 14M4 12h16"/></symbol>
+<symbol id="i-frame" viewBox="0 0 24 24"><path d="M2 3h14v13H2ZM17 8h5v13H8v-4"/></symbol>
+<symbol id="i-tune" viewBox="0 0 24 24"><path d="M3 6h3m5 0h10M3 17h10m5 0h3M6 6a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0M13 17a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0"/></symbol>
+<symbol id="i-save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+<symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2.2 7.1M3 4v7h7"/></symbol>
+<symbol id="i-time" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 .01 0M12 7v5l3 2"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 .01 0M12 11v5m0-9v.3"/></symbol>
+<symbol id="i-wave" viewBox="0 0 24 24"><path d="M2 12h5l3-9 4 18 3-9h5"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="m6 4 13 8-13 8Z"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4h4v16H6zm8 0h4v16h-4z"/></symbol>
+</svg>
+<header><div class="navwrap">
+<div class="brand"><svg class="mark" viewBox="0 0 48 48" fill="none" aria-hidden="true"><circle cx="24" cy="24" r="14.5" stroke="currentColor" stroke-width="2.3"/><path d="M10.2 20.1c-8 7-10 12.6-7.5 15.3 3 3.4 14.8-.3 25.8-7.3S47 13 45 10c-1.4-2-5.3-1.8-10.4.4" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/><circle cx="37.5" cy="20.5" r="3.5" fill="#e4fffa"/><path d="M24 14v10l7 3.6" stroke="#e4fffa" stroke-linecap="round" stroke-width="2"/></svg><h1>Relativity Flight Lab</h1></div>
+<nav role="tablist" aria-label="Teaching views"><button role="tab" data-view="journey" id="tab-journey" aria-selected="true" tabindex="0" aria-controls="journey"><svg aria-hidden="true" class="icon"><use href="#i-trip"/></svg><span>Journey<span class="long"> &amp; clocks</span></span></button>
+<button role="tab" data-view="frames" id="tab-frames" aria-selected="false" tabindex="-1" aria-controls="frames"><svg aria-hidden="true" class="icon"><use href="#i-frame"/></svg><span>Frames<span class="long"> &amp; distances</span></span></button>
+<button role="tab" data-view="spacetime" id="tab-spacetime" aria-selected="false" tabindex="-1" aria-controls="spacetime"><svg aria-hidden="true" class="icon"><use href="#i-chart"/></svg><span>Spacetime<span class="long"> &amp; simultaneity</span></span></button></nav>
+<div class="tools"><button id="guideOpen" title="Open the teaching guide"><svg aria-hidden="true" class="icon"><use href="#i-book"/></svg>Guide</button>
+<a title="Download standalone HTML" id="download" aria-label="Download standalone HTML" href="#" download="SR_rocket_clocks_v3.html"><svg aria-hidden="true" class="icon"><use href="#i-save"/></svg><span>HTML</span></a></div>
+</div></header>
+<main>
+<aside aria-label="Flight plan"><details class="pane" id="planner" open>
+<summary><svg aria-hidden="true" class="icon"><use href="#i-tune"/></svg>Flight plan<span id="planChip"></span><svg aria-hidden="true" class="icon"><use href="#i-down"/></svg></summary>
+<div class="plannerBody">
+<div class="segmented" role="group" aria-label="Journey type"><button id="oneway" aria-pressed="true">One-way</button><button id="return" aria-pressed="false">Return trip</button></div>
+<label for="preset">Experiment</label>
+<select id="preset"><option value="default">Default flight</option><option value="slow">Low speed</option><option value="cruise">Relativistic cruise</option><option value="twins">Twin journey</option><option value="custom" disabled>Custom flight</option></select>
+<div class="settings"><div class="field"><div class="field-top"><label for="distance">Distance <span class="sr-only">in light-years</span></label><div class="number-wrap"><input type="number" inputmode="decimal" id="distance" min="0.1" max="100" step="0.1" value="4"><span>ly</span></div></div><input aria-label="One-way distance in light-years" type="range" id="distanceRange" min="0.1" max="100" step="0.1" value="4"><div class="ends"><span>0.1 ly</span><span>100 ly</span></div></div>
+<div class="field"><div class="field-top"><label for="speed">Speed limit</label><div class="number-wrap"><input type="number" inputmode="decimal" id="speed" min="0.01" max="0.999" step="0.001" value="0.9"><span>c</span></div></div><input aria-label="Speed limit as a fraction of light speed" type="range" id="speedRange" min="0.01" max="0.999" step="0.001" value="0.9"><div class="ends"><span>0.01c</span><span>0.999c</span></div></div>
+<div class="field"><div class="field-top"><label for="acceleration">Acceleration</label><div class="number-wrap"><input type="number" inputmode="decimal" id="acceleration" min="0.1" max="10" step="0.1" value="1"><span>g</span></div></div><input aria-label="Onboard acceleration in g" type="range" id="accelerationRange" min="0.1" max="10" step="0.1" value="1"><div class="ends"><span>0.1g</span><span>10g</span></div></div>
+<div class="field"><div class="field-top"><label for="braking">Braking strength</label><div class="number-wrap"><input type="number" inputmode="decimal" id="braking" min="0.1" max="10" step="0.1" value="1" disabled><span>g</span></div></div><input aria-label="Onboard braking strength in g" type="range" id="brakingRange" min="0.1" max="10" step="0.1" value="1" disabled><div class="ends"><span>0.1g</span><span>10g</span></div><label class="check"><input type="checkbox" id="linked" checked> Match acceleration</label></div>
+</div>
+<p id="validation" role="status" hidden></p>
+<p class="note">Distance is one way, measured in Earth’s frame. The crew feel the acceleration and braking set here.</p>
+<p class="note">Changing the flight plan resets both clocks.</p>
+</div></details>
+<section class="pane forecast"><h2>Flight forecast</h2>
+<dl><div><dt>Peak speed</dt><dd id="peak"></dd></div><div><dt>Earth time</dt><dd id="endEarth"></dd></div><div><dt>Ship time</dt><dd id="endShip"></dd></div></dl>
+<p id="limitNote" hidden></p></section>
+</aside>
+<div class="lab">
+<section class="pane clocks" aria-label="Elapsed journey time">
+<div class="clock earth"><canvas aria-hidden="true" id="earthDial"></canvas><div><h2 id="earthTitle">Earth time</h2><div class="digits"><span id="earthClock">0.000</span> <small>yr</small></div><p id="earthDetail">Earth frame</p></div></div>
+<div class="clock ship"><canvas aria-hidden="true" id="shipDial"></canvas><div><h2 id="shipTitle">Ship time</h2><div class="digits"><span id="shipClock">0.000</span> <small>yr</small></div><p id="shipDetail">Onboard clock</p></div></div>
+<div class="clock delta"><div><h2 id="deltaTitle">Time difference</h2><div class="digits"><span id="deltaClock">0.000</span> <small>yr</small></div><p id="deltaDetail">Earth time − ship time</p></div></div>
+</section>
+<div class="pane viewer">
+<div class="stage"><h2><i id="statusDot"></i><span id="phase">Ready to launch</span></h2><label class="check" id="vectorControl"><input type="checkbox" id="vectors" checked>Show vectors</label>
+<div class="segmented" id="frameChoice" role="group" aria-label="Frames to display" hidden><button data-frame="both" aria-pressed="true">Both</button><button data-frame="earth" aria-pressed="false">Earth</button><button data-frame="ship" aria-pressed="false">Ship</button></div>
+<span class="meta" id="diagramTag" hidden>Earth coordinates</span></div>
+<section id="journey" role="tabpanel" aria-labelledby="tab-journey">
+<canvas id="scene" role="img" aria-label="Rocket at Earth"></canvas>
+<div class="directions"><div id="vectorLegend"><span class="vkey">Velocity</span><span class="akey">Acceleration</span></div><p id="motion">The rocket starts at rest on Earth.</p></div>
+<dl class="telemetry">
+<div><dt>Speed</dt><dd id="velocity"></dd></div><div><dt>Distance from Earth</dt><dd id="position"></dd></div><div><dt>Onboard acceleration</dt><dd id="felt"></dd></div><div><dt>Lorentz factor, γ</dt><dd id="gamma"></dd></div>
+</dl></section>
+<section id="frames" role="tabpanel" aria-labelledby="tab-frames" hidden>
+<div id="frameTracks"><div id="trackEarth" class="track"><div class="tracktitle"><h3>Earth frame</h3><span id="earthSpan"></span></div><canvas id="earthTrack" role="img" aria-label="Journey in Earth’s frame"></canvas></div>
+<div id="trackShip" class="track"><div class="tracktitle"><h3>Instantaneous ship frame</h3><span id="shipSpan"></span></div><canvas id="shipTrack" role="img" aria-label="Journey in the instantaneous ship frame"></canvas></div></div>
+<p class="note scaleNote">Both views use the same distance scale. The rocket and planets are markers.</p>
+<dl class="telemetry frameStats"><div><dt>Earth–ship distance</dt><dd id="earthShipSeparation"></dd><small>In the ship’s frame</small></div><div><dt>Length retained</dt><dd id="fraction"></dd><small>Of the rest distance</small></div><div><dt>Lorentz factor, γ</dt><dd id="frameGamma"></dd><small id="frameSpeed"></small></div></dl>
+</section>
+<section id="spacetime" role="tabpanel" aria-labelledby="tab-spacetime" hidden>
+<div class="sim">
+<div class="diagramArea"><div class="legend"><span class="blue">Earth’s now</span><span class="gold">Ship’s now</span><span>Ship path</span></div>
+<canvas id="diagram" role="img" aria-label="Spacetime diagram"></canvas>
+<p class="axis">Position in Earth’s frame (ly)</p><p class="note">Select a time on the diagram or use the timeline. The axes have independent scales.</p></div>
+<div class="simReadings"><h3>Earth time considered ‘now’ aboard</h3>
+<div class="digits"><span id="assignedClock">0.000</span> <small>yr</small></div>
+<p id="simInsight"></p>
+<table><caption>Which clock readings are simultaneous?</caption>
+<thead><tr><th scope="col">Clock</th><th scope="col">Earth’s now</th><th scope="col">Ship’s now</th></tr></thead>
+<tbody><tr><th scope="row">Earth</th><td id="earthNowEarth"></td><td id="shipNowEarth"></td></tr>
+<tr><th scope="row">Destination</th><td id="earthNowDest"></td><td id="shipNowDest"></td></tr></tbody></table>
+<p class="note">Earth and the destination have synchronised clocks in Earth’s frame. These readings exclude light-travel delays.</p></div></div></section>
+<div class="player">
+<div class="timeHead"><span id="timeBasis">Earth timeline</span><span><b id="elapsed">0.000</b> / <span id="total"></span> yr</span></div>
+<div class="rail"><div id="segments" aria-hidden="true"></div><input id="scrub" type="range" aria-label="Journey progress" min="0" max="1000000" step="1" value="0"></div>
+<div id="phaseLabels" aria-label="Flight phases"></div>
+<div class="transport">
+<button id="play"><svg class="icon" aria-hidden="true"><use id="playIcon" href="#i-play"/></svg><span id="playLabel">Play</span></button>
+<button id="reset" aria-label="Reset journey" title="Reset journey"><svg aria-hidden="true" class="icon"><use href="#i-reset"/></svg></button>
+<div class="scale"><svg aria-hidden="true" class="icon"><use href="#i-time"/></svg><span id="scaleText">40 s per flight</span></div>
+<select id="mode" aria-label="Playback mode"><option value="fit">Fit whole journey</option><option value="earth">Fixed Earth time</option><option value="ship">Fixed ship time</option></select>
+<select id="playSpeed" aria-label="Playback speed"><option value="0.1">0.1×</option><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option><option value="10">10×</option></select></div>
+<p id="mobileLimit" hidden></p></div>
+</div>
+<div class="insight"><svg aria-hidden="true" class="icon"><use href="#i-info"/></svg><p id="insight"></p></div>
+<div class="moments" role="group" aria-label="Inspect a moment of the journey">Jump to<button id="inspectCruise">Cruise</button><button id="inspectBrake">Outbound braking</button><button id="inspectReturn" hidden>Homeward acceleration</button><button id="inspectArrival">Arrival</button></div>
+<section id="journeyGraphs">
+<div class="graphToggle"><h2><svg aria-hidden="true" class="icon"><use href="#i-wave"/></svg>Journey graphs</h2><button id="toggleGraphs" aria-expanded="true" aria-controls="graphs">Hide graphs</button></div>
+<div id="graphs">
+<section class="graph pane"><div class="plotHead"><h3 id="speedHeading">Speed</h3><div class="segmented" role="group" aria-label="Motion graph"><button id="absolute" aria-pressed="true">Speed</button><button id="signed" aria-pressed="false">Signed velocity</button></div></div>
+<p class="legend" id="speedLegend">Speed as a fraction of c</p><canvas id="speedGraph" role="img" aria-label="Speed against Earth time"></canvas><p class="axis">Earth time (yr)</p></section>
+<section class="graph pane"><div class="plotHead"><h3>Elapsed time</h3></div><div class="legend"><span class="blue">Earth (yr)</span><span>Ship (yr)</span></div>
+<canvas id="timeGraph" role="img" aria-label="Earth and ship time against Earth time"></canvas><p class="axis">Earth time (yr)</p></section>
+</div></section>
+<div id="announcement" class="sr-only" role="status"></div>
+</div></main>
+<dialog id="guide" aria-labelledby="guideHeading"><div class="guideHead"><h2 id="guideHeading">Flight guide</h2><button id="guideClose" aria-label="Close guide" autofocus><svg aria-hidden="true" class="icon"><use href="#i-close"/></svg></button></div>
+<div class="guideBody"><h3>Try a return trip</h3>
+<ol><li>Choose <b>Twin journey</b> from the experiment list and press <b>Play</b>. Watch the gap between the clocks grow.</li>
+<li>Jump to <b>Outbound braking</b>. The rocket is still moving away from Earth. Which way is its thrust pointing? Select <b>Signed velocity</b> to find the moment when the rocket reverses.</li>
+<li>Open <b>Frames &amp; distances</b> and jump to <b>Cruise</b>. Compare the distance between the same two places in each frame.</li>
+<li>Open <b>Spacetime &amp; simultaneity</b>. Drag the timeline through the turn and watch the gold line cross Earth’s worldline. At reunion, compare the clocks side by side.</li></ol>
+<details><summary>Which time am I reading?</summary>
+<p>The Earth clock shows Earth-frame elapsed time <i>t</i>. Ship time <i>τ</i> is proper time, measured by the crew. Each dial turns once per simulated year. We calculate the difference <i>t − τ</i> before rounding any readings.</p>
+<p>On a return trip the two clocks meet again. If the travellers and the people at home started the same age, the final time difference gives their age difference. On a one-way trip the ship meets a destination clock synchronised with Earth.</p>
+<p class="formula">dτ = dt / γ &nbsp; &nbsp; γ = 1 / √(1 − v²/c²)</p>
+<p>At 0.8c the ship gains 0.6 s for every Earth-frame second. We add up time along the whole path, including each burn. The crew always experience their clock ticking normally.</p></details>
+<details><summary>Playback and the timeline</summary>
+<p><b>Fit whole journey</b> takes 40 seconds at 1× with uniform steps in Earth time. <b>Fixed Earth time</b> advances Earth time uniformly at one year per real second at 1×. <b>Fixed ship time</b> does the same for the onboard clock.</p>
+<p>The timeline follows the clock you select. Changing playback mode or teaching view keeps the same event. Drag the timeline or select a point on a graph to pause. The graph axes always use Earth coordinates.</p></details>
+<details><summary>Velocity, acceleration and engine direction</summary>
+<p>Positive velocity points towards the destination. Negative velocity points towards Earth. Acceleration in the direction of motion increases speed. Opposite acceleration reduces speed. With the engine off the ship moves at constant velocity.</p>
+<p>The arrows show directions in the Earth frame. Their lengths are illustrative. The plume points opposite to thrust. The acceleration settings give the magnitude of proper acceleration as measured aboard in units of standard gravity. In one dimension the Earth-frame acceleration is α/γ³ for signed proper acceleration α.</p></details>
+<details><summary>Length contraction and simultaneity</summary>
+<p>The ship frame is the inertial frame moving with the rocket at this instant. When the rocket accelerates, it passes through a sequence of different instantaneous frames.</p>
+<p>Suppose the rocket is at position <i>x</i> at Earth time <i>t</i> with velocity <i>v</i>. The gold line through this event meets a stationary clock at position <i>X</i> at the following Earth time.</p>
+<p class="formula">t<sub>X</sub> = t + v(X − x)/c²</p>
+<p>For Earth, set <i>X</i> = 0. This gives the time on Earth that the crew consider simultaneous with their current event. Changing the frame changes which distant event they select. No clock physically jumps.</p>
+<p>That marker’s position in the ship frame is (X − x)/γ. Earth and the destination are separated by <i>L</i>/γ in this frame, where <i>L</i> is the distance at rest. At 0.8c the crew measure 60% of the rest distance.</p></details>
+<details><summary>Model assumptions</summary><p>Earth and the destination are at rest in one inertial frame in flat spacetime. We neglect gravity, fuel limits, signal delay and Doppler shift. The pictures are schematic.</p>
+<p>Acceleration and braking are constant in magnitude aboard during each burn. The rocket always has room to stop. A short trip may skip cruise. On a return trip, the rocket comes to rest at the destination and starts back immediately. Thrust changes are instantaneous.</p><p>One light-year (ly) is the distance light travels in a year of 365.25 days. One g is 9.80665 m/s². The symbol c means the speed of light in vacuum.</p>
+<p>Further reading online includes <a href="https://stuff.mit.edu/afs/athena/course/8/8.20/www/sols/sol4.pdf" target="_blank" rel="noopener">MIT’s notes on proper acceleration</a> and <a href="https://www.acsu.buffalo.edu/~whkinney/SpecialRelativityBootCamp/" target="_blank" rel="noopener">Special Relativity Boot Camp</a>.</p></details>
+</div></dialog><noscript>This simulation needs JavaScript to run.</noscript>
+<script>
+/* Units: years, light-years, c=1. Acceleration is converted from standard g. */
+(function(root){
+const G = 9.80665 * 31557600 / 299792458;
+function plan({distance=4, speed=.9, acceleration=1, braking=1, roundTrip=false}={}) {
+  if (![distance,speed,acceleration,braking].every(Number.isFinite) || distance<=0 || speed<=0 || speed>=1 || acceleration<=0 || braking<=0) throw Error('Invalid flight settings');
+  const a=acceleration*G, b=braking*G;
+  const gammaLimit=1/Math.sqrt(1-speed*speed);
+  const gammaPeak=Math.min(gammaLimit, 1+distance/(1/a+1/b));
+  const peak=Math.sqrt((gammaPeak-1)*(gammaPeak+1))/gammaPeak;
+  const eta=Math.acosh(gammaPeak);
+  const cruise=Math.max(0,distance-(gammaPeak-1)*(1/a+1/b));
+  let t=0,tau=0,x=0,r=0; const segments=[];
+  function append(alpha,duration,label,leg){
+    if(duration<1e-12)return;
+    const start={t,tau,x,r};
+    const s={...start,alpha,duration,label,leg};
+    const end=evaluateSegment(s,duration); t=end.t;tau=end.tau;x=end.x;r=end.r;
+    s.end=t;s.endTau=tau;segments.push(s);
+  }
+  for(let leg=0;leg<(roundTrip?2:1);leg++){
+    const dir=leg===0?1:-1;
+    append(dir*a,eta/a,'Accelerating',leg);
+    append(0,cruise/(peak*gammaPeak),'Cruising',leg);
+    append(-dir*b,eta/b,'Braking',leg);
+  }
+  const flight={segments,totalTime:t,totalShipTime:tau,distance,peak,roundTrip,limited:gammaPeak<gammaLimit-1e-10,cruiseDistance:cruise};
+  flight.earthTimeAtShipTime=function(shipTime){
+    if(shipTime<=0)return 0;
+    if(shipTime>=tau)return t;
+    const s=segments.find(s=>shipTime<s.endTau);
+    return evaluateSegment(s,shipTime-s.tau).t;
+  };
+  flight.at=function(time){
+    time=Math.max(0,Math.min(t,time));
+    let s=segments.find(s=>time<s.end)||segments[segments.length-1];
+    const dt=time-s.t;
+    const ds=s.alpha===0?dt/Math.cosh(s.r):(Math.asinh(Math.sinh(s.r)+s.alpha*dt)-s.r)/s.alpha;
+    const v=evaluateSegment(s,Math.max(0,Math.min(s.duration,ds)));
+    if(time>=t){v.x=roundTrip?0:distance;v.v=0;v.r=0;v.gamma=1;v.alpha=0;v.phase='Arrived';}
+    return {...v,leg:s.leg,progress:time/t};
+  };
+  return flight;
+}
+function evaluateSegment(s,ds){
+  const r=s.r+s.alpha*ds;
+  // Hyperbolic difference identities preserve accuracy at small accelerations.
+  const dt=s.alpha===0?Math.cosh(s.r)*ds:2*Math.cosh((r+s.r)/2)*Math.sinh((r-s.r)/2)/s.alpha;
+  const dx=s.alpha===0?Math.sinh(s.r)*ds:2*Math.sinh((r+s.r)/2)*Math.sinh((r-s.r)/2)/s.alpha;
+  return {t:s.t+dt,tau:s.tau+ds,x:s.x+dx,r,v:Math.tanh(r),gamma:Math.cosh(r),alpha:s.alpha/G,phase:s.label};
+}
+// Einstein simultaneity in the inertial frame momentarily comoving with the ship.
+// The reference event is (s.t, s.x); xPrime is measured relative to that event.
+function simultaneous(s, position){
+  return {time:s.t+s.v*(position-s.x),xPrime:(position-s.x)/s.gamma};
+}
+function frameSnapshot(s,distance){
+  const earth=simultaneous(s,0), destination=simultaneous(s,distance);
+  return {earth,destination,separation:distance/s.gamma,
+    earthRate:1/s.gamma-s.x*s.alpha*G/(s.gamma*s.gamma)};
+}
+// A clock mode changes the time parameter while retaining the same ship event.
+function timeScale(flight,mode,multiplier=1){
+  if(!['fit','earth','ship'].includes(mode)||!Number.isFinite(multiplier)||multiplier<=0)
+    throw Error('Invalid playback scale');
+  const ship=mode==='ship';
+  const rate=multiplier*(mode==='fit'?flight.totalTime/40:1);
+  const duration=ship?flight.totalShipTime:flight.totalTime;
+  function coordinate(earthTime){
+    if(earthTime<=0)return 0;
+    if(earthTime>=flight.totalTime)return duration;
+    return ship?flight.at(earthTime).tau:earthTime;
+  }
+  function earthTime(value){
+    if(value<=0)return 0;
+    if(value>=duration)return flight.totalTime;
+    return ship?flight.earthTimeAtShipTime(value):value;
+  }
+  return {ship,rate,duration,coordinate,earthTime,
+    advance(start,seconds){
+      if(seconds<=0)return start;
+      const value=coordinate(start)+rate*seconds;
+      return value>=duration*(1-8*Number.EPSILON)?flight.totalTime:earthTime(value);
+    }};
+}
+root.SR={plan,G,simultaneous,frameSnapshot,timeScale};
+if(typeof module!=='undefined')module.exports=root.SR;
+})(typeof window!=='undefined'?window:globalThis);
+
+</script>
+<script>
+'use strict';
+const Art=(()=>{
+  const TAU=Math.PI*2,mint='#60e2ca',blue='#8bbdff',gold='#ffc17c',cap=(x,a,b)=>Math.max(a,Math.min(b,x));
+  const cache=new WeakMap(),spheres={};
+  function buffer(w,h){const el=document.createElement('canvas');el.width=w;el.height=h;return el;}
+  function context(canvas){
+    const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return null;
+    const d=Math.min(2,window.devicePixelRatio||1),W=Math.round(w*d),H=Math.round(h*d);
+    if(canvas.width!==W||canvas.height!==H){canvas.width=W;canvas.height=H;}
+    const c=canvas.getContext('2d');c.setTransform(W/w,0,0,H/h,0,0);c.clearRect(0,0,w,h);
+    return {w,h,c,d};
+  }
+  function circle(c,x,y,r,col){c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,TAU);c.fill();}
+  function line(c,x,y,X,Y,col,width=1,dash=[]){
+    c.beginPath();c.setLineDash(dash);c.strokeStyle=col;c.lineWidth=width;c.moveTo(x,y);c.lineTo(X,Y);c.stroke();c.setLineDash([]);
+  }
+  function text(c,t,x,y,col,size=13,weight=500,align='center'){
+    c.font=weight+' '+size+'px "Segoe UI",system-ui,sans-serif';c.textAlign=align;c.textBaseline='middle';c.fillStyle=col;c.fillText(t,x,y);
+  }
+  function random(seed){return ()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};}
+  const field=Float32Array.from({length:65536},random(53904)),sample=(i,j)=>field[(i&255)+((j&255)<<8)];
+  function noise(x,y){
+    const i=Math.floor(x),j=Math.floor(y);let u=x-i,v=y-j;u=u*u*(3-2*u);v=v*v*(3-2*v);
+    return (1-v)*((1-u)*sample(i,j)+u*sample(i+1,j))+v*((1-u)*sample(i,j+1)+u*sample(i+1,j+1));
+  }
+  function fbm(x,y,count=5){
+    let f=0,p=.53;
+    for(let i=0;i<count;i++){
+      f+=p*(noise(x,y)-.5);p*=.54;
+      [x,y]=[x*1.81+y*.956+16.3,y*1.81-x*.956+29.7];
+    }
+    return f;
+  }
+  function sky(view,canvas){
+    const {w,h,c,d}=view;
+    let bg=cache.get(canvas);
+    if(!bg||bg.width!==canvas.width||bg.height!==canvas.height){
+      bg=buffer(canvas.width,canvas.height);const q=bg.getContext('2d');q.scale(d,d);
+      const band=buffer(Math.ceil(w*.62),Math.ceil(h*.62)),b=band.getContext('2d'),im=b.createImageData(band.width,band.height);
+      for(let i=0;i<band.width*band.height;i++){
+        const x=i%band.width,y=Math.floor(i/band.width),X=x/band.width,Y=y/band.height;
+        const f=fbm(x/85+27,y/65+11),v=fbm(x/42,y/44,4),a=Y-(.92-.84*X+.08*Math.sin(9*X)+.33*f);
+        const cloud=Math.exp(-a*a*14)*(.6+f)*(1+v),ridge=Math.exp(-a*a*95)*(.9+v)*(1.2+f),haze=cap(.2+f+v*.35,0,1);
+        im.data.set([5+9*cloud+6*ridge+haze*9,12+17*cloud+5*ridge+haze*12,26+33*cloud+11*ridge+haze*20,255],4*i);
+      }
+      b.putImageData(im,0,0);q.drawImage(band,0,0,w,h);
+      const rand=random(829);
+      for(let i=0;i<w*h/120;i++){
+        const X=w*rand(),Y=h*rand(),g=rand();
+        q.globalAlpha=.15+.8*g*g;
+        circle(q,X,Y,.22+.91*g**10,rand()>.87?'#ffdfb2':'#c7dcff');
+        if(g>.986){
+          const grad=q.createRadialGradient(X,Y,0,X,Y,6);grad.addColorStop(0,'#abcfff8c');grad.addColorStop(1,'#86bfff00');circle(q,X,Y,6,grad);
+          if(g>.994){line(q,X-3,Y,X+3,Y,'#a5cfff99',.7);line(q,X,Y-3,X,Y+3,'#a5cfff99',.7);}
+        }
+      }
+      q.globalAlpha=1;const fade=q.createLinearGradient(0,0,0,h);
+      fade.addColorStop(0,'#0a1525');fade.addColorStop(.22,'#0a152510');fade.addColorStop(.7,'#0a152510');fade.addColorStop(1,'#0a1525');q.fillStyle=fade;q.fillRect(0,0,w,h);
+      cache.set(canvas,bg);
+    }
+    c.drawImage(bg,0,0,w,h);
+  }
+  // Coarse coastline mask in longitude and latitude for the Earth marker.
+  function mask(){
+    const p=buffer(720,360).getContext('2d');
+    const parts=[
+      [[-17,14],[-16,23],[-10,30],[-6,36],[9,37],[11,33],[20,32],[23,31],[31,32],[34,22],[43,12],[51,12],[49,6],[41,-3],[39,-10],[35,-18],[33,-23],[27,-33],[20,-35],[15,-29],[12,-20],[10,-15],[13,-6],[9,4],[5,5],[-6,5],[-13,9]],
+      [[-10,36],[-9,43],[-1,44],[-5,49],[4,51],[9,55],[17,55],[22,60],[29,60],[23,65],[13,56],[5,58],[10,64],[21,70],[30,71],[42,67],[40,62],[48,67],[53,69],[67,69],[80,73],[108,76],[139,72],[170,69],[164,55],[120,29],[98,20],[86,19],[78,8],[69,24],[56,27],[52,25],[58,20],[53,15],[44,12],[39,23],[33,30],[35,36],[27,36],[28,41],[35,42],[41,42],[38,47],[31,46],[25,42],[25,37],[21,36],[17,42],[13,45],[10,42],[15,37],[10,42],[7,44],[3,42],[0,39]],
+      [[-7,50],[-3,54],[-6,58],[-3,59],[1,53],[-1,50]],[[-11,51],[-10,55],[-6,55],[-6,52]],
+      [[-74,60],[-78,53],[-67,47],[-59,47],[-62,51],[-59,55],[-65,60],[-84,70],[-110,71],[-129,50],[-105,17],[-93,14],[-85,9],[-80,9],[-89,29],[-83,30],[-80,24],[-80,32],[-71,42],[-65,46]],
+      [[-78,9],[-70,12],[-60,8],[-52,5],[-51,1],[-35,-5],[-39,-14],[-45,-23],[-51,-28],[-63,-47],[-66,-54],[-73,-55],[-71,-19],[-78,-9],[-81,-2]],
+      [[-71,77],[-60,80],[-46,83],[-19,80],[-20,69],[-43,60],[-55,51+15]],[[49,-12],[50,-17],[47,-25],[44,-24],[44,-18]], [[-24,64],[-21,67],[-14,66],[-14,64]]
+    ];
+    for(const part of parts){p.beginPath();for(const [x,y] of part)p.lineTo(360+2*x,180-2*y);p.fill();}
+    return p.getImageData(0,0,720,360).data;
+  }
+  function sphere(earth){
+    if(spheres[earth])return spheres[earth];
+    const n=280,b=buffer(n,n),q=b.getContext('2d'),im=q.createImageData(n,n),coast=earth?mask():null,rad=180/Math.PI;
+    for(let i=0;i<n*n;i++){
+      const x=(i%n+.5)/n*2-1,y=(Math.floor(i/n)+.5)/n*2-1,r=x*x+y*y;if(r>=1)continue;
+      const z=Math.sqrt(1-r);let R,G,B;
+      if(earth){
+        const lat=rad*Math.asin(cap(-y*.9744+z*.225,-1,1)),lon=rad*Math.atan2(x,z*.9744+y*.225)-14;
+        const g=fbm(lon*.19,lat*.19),f=fbm(lon*.05+6,lat*.07);
+        const land=coast[4*(cap(Math.round(180-2*lat+g*8),0,359)*720+cap(Math.round(360+2*lon+g*8),0,719))+3]>100;
+        const arid=cap(1.4-Math.abs(lat-22)/12+g*1.4,0,1);
+        R=land?57+arid*120+f*68+g*65:13+g*9;G=land?114+arid*28+f*82+g*12:77+f*24+g*12;B=land?89-arid*5+f*21:166+f*42+g*29;
+        const swirl=fbm(lon/25,lat/15,4),weather=fbm(lon/13+swirl,lat/4.5+swirl*3,6);
+        const white=cap(.08+2.05*weather+.48*swirl+Math.max(Math.abs(lat)-63,0)*.087,0,.93);
+        R+=(232-R)*white;G+=(244-G)*white;B+=(250-B)*white;
+      }else{
+        const lat=y+.085*x-.17*z,grain=fbm(1.4*x,lat*29+x*.32,4);
+        const streak=fbm(x*2,lat*8,4)*1.4+.48*grain+.09*Math.sin(lat*155+grain*3)+.05*Math.sin(lat*340);
+        R=216+streak*61;G=148+streak*91;B=97+streak*85;
+      }
+      const shade=.08+.95*cap(.65*z-.43*y+(earth?.65:-.65)*x,0,1)**.74,rim=(1-z)**3;
+      const air=earth?[72,146,247]:[130,85,52];
+      im.data.set([R*shade+rim*air[0]+2,G*shade+rim*air[1]+4,B*shade+rim*air[2]+9,cap((1-r)*n*.5,0,1)*255],i*4);
+    }
+    q.putImageData(im,0,0);spheres[earth]=b;return b;
+  }
+  function planet(c,x,y,r,earth){
+    c.save();c.translate(x,y);
+    const halo=c.createRadialGradient(0,0,r*.90,0,0,r*1.65);
+    halo.addColorStop(0,earth?'#428ff3a0':'#da8c484d');halo.addColorStop(.33,earth?'#3989ff28':'#e79d4620');halo.addColorStop(1,'#15244e00');
+    circle(c,0,0,r*1.65,halo);
+    function rings(front){
+      c.save();c.rotate(-.34);
+      for(let n=0;n<32;n++){
+        const a=1.18+n/45;if(n===19||n===20)continue;
+        c.beginPath();c.ellipse(0,0,r*a,r*a*.245,0,front?0:Math.PI,front?Math.PI:TAU);
+        c.strokeStyle=n<3||n>28?'#ebbe8e42':n<19?'#e5c8a287':'#c8ab838f';
+        c.lineWidth=Math.max(.44,r*.026);c.stroke();
+      }c.restore();
+    }
+    if(!earth)rings(false);
+    c.drawImage(sphere(earth),-r,-r,2*r,2*r);
+    if(!earth)rings(true);
+    c.restore();
+  }
+  function rocket(c,x,y,z,s,burn){
+    const dir=Math.sign(s.alpha)||(s.leg?-1:1)*(s.phase==='Arrived'?-1:1);
+    c.save();c.translate(x,y);c.scale(z*dir,z);
+    function shape(d,fill,stroke){
+      const path=new Path2D(d);c.fillStyle=fill;c.fill(path);
+      if(stroke){c.strokeStyle=stroke;c.lineWidth=.8;c.stroke(path);}
+    }
+    if(burn){
+      c.save();c.translate(-33,0);c.scale(.93+.09*Math.cos(s.tau*153),1);
+      const glow=c.createRadialGradient(-12,0,0,-12,0,33);
+      glow.addColorStop(0,'#9af5ffb9');glow.addColorStop(.48,'#39aaff55');glow.addColorStop(1,'#2b72ff00');
+      circle(c,-12,0,33,glow);
+      const jet=c.createLinearGradient(0,0,-42,0);
+      jet.addColorStop(0,'white');jet.addColorStop(.25,'#89fbff');jet.addColorStop(.6,'#389fffde');jet.addColorStop(1,'#2372ff00');
+      shape('M0 -6 Q-13 -7 -46 0 Q-10 7 0 6Z',jet);shape('M0 -3 Q-6 -4 -22 0 Q-6 4 0 3Z','#efffff');c.restore();
+    }
+    const metal=c.createLinearGradient(0,-13,0,13);
+    [[0,'#9ebbd4'],[.23,'#fafcff'],[.45,'#ecf4f9'],[.65,'#a6c3d5'],[1,'#3c586f']].forEach(a=>metal.addColorStop(...a));
+    for(const d of [1,-1]){
+      c.save();c.scale(1,d);
+      shape('M3 8 L-19 19 Q-24 21 -34 20 L-25 7Z','#26a590','#8ae9db');
+      shape('M-12 14 L-32 19 L-26 11Z','#166977');c.restore();
+    }
+    shape('M-24 -6 L-34 -9 L-34 9 L-24 6Z','#516679','#adbecd');
+    line(c,-34,-8,-34,8,burn?'#c8ffff':'#b2c1d0',2);
+    shape('M-27 -9 C-14 -13 20 -16 40 0 C20 16 -14 13 -27 9 Z',metal,'#ddecf4');
+    shape('M17 -9 Q31 -7 39 0 C32 -2 24 -2 15 -3Z','#326881');
+    shape('M17 -8 Q25 -7 33 -3 L18 -5Z','#93e9f8');
+    shape('M-22 -10 L-17 -11 V11 L-22 10 Z','#1b5067');
+    shape('M-14 -11 L-11 -11.3 V11 L-14 11Z','#2cafaa');
+    shape('M-29 0 L-17 -2 L-2 0 L-17 2Z','#26788c');
+    for(let i=0;i<2;i++){circle(c,5+i*6,-1,2.2,'#51738a');circle(c,5+i*6,-1,1.45,'#122d4a');}
+    c.restore();
+  }
+  function vector(c,x,y,dx,color){
+    c.save();c.lineCap='round';c.shadowColor='#061327';c.shadowBlur=4;
+    circle(c,x,y,2.9,color);line(c,x,y,x+dx,y,color,2.4);
+    for(const v of [-5,5])line(c,x+dx-Math.sign(dx)*7,y+v,x+dx,y,color,2.4);
+    c.restore();
+  }
+  function journey(canvas,s,D,ready,showVectors){
+    const ctx=context(canvas);if(!ctx)return;
+    const {c,w,h}=ctx;sky(ctx,canvas);
+    const z=cap(w/747,.41,1.18),r=44*z,R=31*z,y=h*.45;
+    const earth=Math.max(31,82*z),dest=w-Math.max(46,92*z);
+    const left=earth+r+56*z,right=dest-1.74*R-55*z;
+    const span=right-left,p=cap(s.x/D,0,1),x=left+span*p;
+    line(c,left,y,right,y,'#9bbadaaa',1.5,[5,7]);
+    if(p>0)line(c,left,y,x,y,'#5de5cca8',1.8);
+    const base=h*.80,steps=w<435?2:4;
+    line(c,left,base,right,base,'#a3bed658');
+    for(let i=0;i<=steps*5;i++){
+      const a=left+span*i/(steps*5),large=i%5===0;
+      line(c,a,base-(large?5:2),a,base+(large?5:2),large?'#adc4d6b3':'#92b2ce52');
+      if(large){
+        const val=Number((D*i/(steps*5)).toFixed(3));
+        text(c,val+(i===5*steps?' ly':''),a,base+19,'#b4c9df',12);
+      }
+    }
+    line(c,x,y+23*z,x,base-6,'#7ddac844',1,[2,4]);circle(c,x,base,3.5,mint);
+    planet(c,earth,y,r,true);planet(c,dest,y,R,false);
+    const labelH=y+Math.max(41,r+17);
+    text(c,'Earth',earth,labelH,'#e2f0ff',w<500?12:14,600);
+    text(c,'Destination',dest,labelH,'#fff1de',w<500?12:14,600);
+    const burn=!ready&&Math.abs(s.alpha)>1e-10;
+    rocket(c,x,y,z,s,burn);
+    if(showVectors&&!ready){
+      const len=Math.min(90,Math.max(35,w*.095)),off=Math.max(25,z*36);
+      if(Math.abs(s.v)>1e-10)vector(c,x,y-off,Math.sign(s.v)*len,mint);
+      if(burn)vector(c,x,y+off,Math.sign(s.alpha)*len,gold);
+    }
+  }
+  function frame(canvas,s,D,isShip){
+    const ctx=context(canvas);if(!ctx)return;
+    const {c,w,h}=ctx;sky(ctx,canvas);
+    const pad=cap(w*.09,47,86),unit=(w/2-pad)/D;
+    const a=isShip?w/2-s.x*unit/s.gamma:w/2-D*unit/2;
+    const b=isShip?w/2+(D-s.x)*unit/s.gamma:a+D*unit;
+    const ship=isShip?w/2:a+s.x*unit;
+    const y=h*.62,z=cap(Math.min(w/920,h/245),.5,.96);
+    const R=Math.min(z*25,(b-a)*.34);
+    const u=D*unit/10;
+    for(let i=-10;i<=10;i++){const X=w/2+i*u;line(c,X,y-4,X,y+4,'#bedcff60');}
+    line(c,pad,y,w-pad,y,'#a7b9ce59',1);
+    const color=isShip?mint:blue;
+    line(c,a,y,b,y,color,2,[5,4]);
+    planet(c,a,y,R,true);planet(c,b,y,.76*R,false);
+    const labelY=h-17-(h>210?9:0),left=Math.min(a,(a+b)/2-33),right=Math.max(b,(a+b)/2+33);
+    if(left<a){line(c,a,y+R+2,left,labelY-10,color);line(c,b,y+R+2,right,labelY-10,color);}
+    text(c,'Earth',left,labelY,'#ebf4ff',12,550);text(c,'Destination',right,labelY,'#fff2df',12,550);
+    const rocketY=y-Math.min(55,h*.241);
+    line(c,ship,rocketY+12,ship,y,'#f1fffccc',1,[3,3]);
+    circle(c,ship,y,3.7,'#06121f');circle(c,ship,y,2.5,mint);
+    rocket(c,ship,rocketY,z,s,false);
+  }
+  function dial(canvas,years,color){
+    const ctx=context(canvas);if(!ctx)return;
+    const {c,w,h}=ctx,r=Math.min(w,h)/2-2;
+    c.save();c.translate(w/2,h/2);circle(c,0,0,r+1,color+'13');circle(c,0,0,r-2,'#0b1627');
+    for(let i=0;i<48;i++){
+      line(c,0,-r+.8,0,-r+(i%4?2.3:4.2),color+(i%4?'55':'ca'),i%4?1:1.5);
+      c.rotate(TAU/48);
+    }
+    c.rotate((years%1)*TAU);c.lineCap='round';line(c,0,2,0,-r*.68,color,2.2);circle(c,0,0,2.35,color);c.restore();
+  }
+  return {context,circle,line,text,journey,frame,dial};
+})();
+
+</script>
+<script>
+'use strict';
+const Plots=(()=>{
+  const {context,text,line,circle}=Art;
+  const mint='#60e2ca',blue='#8bbdff',gold='#ffc17c',label='#acbfd6',grid='#24354a',white='#f6ffff';
+  const boxes=new WeakMap();
+  function points(f){
+    const curve=[f.at(0)];
+    for(const seg of f.segments){
+      // Sampling by proper time resolves the steep ends of a high-speed burn.
+      const n=seg.alpha===0?1:90;
+      for(let i=1;i<=n;i++){
+        const t=i===n?seg.end:f.earthTimeAtShipTime(seg.tau+seg.duration*i/n);
+        curve.push(f.at(t));
+      }
+    }
+    return curve;
+  }
+  function number(n){
+    return String(Number(n.toFixed(Math.abs(n)<.1?4:Math.abs(n)<10?2:Math.abs(n)<100?1:0)));
+  }
+  function ticks(c,a,b,hi,y){
+    const steps=(b-a<245||hi>=1000&&b-a<310)?2:4;
+    for(let i=0;i<=steps;i++)text(c,number(hi*i/steps),a+(b-a)*i/steps,y,label,12);
+  }
+  function dot(c,x,y,color,r=4){
+    circle(c,x,y,r+2,'#091626');circle(c,x,y,r,color);
+  }
+  function path(c,curve,x,y,color,width,opacity=1){
+    c.save();c.beginPath();c.globalAlpha=opacity;
+    for(const p of curve)c.lineTo(x(p),y(p));
+    c.strokeStyle=color;c.lineWidth=width;c.lineJoin='round';c.stroke();c.restore();
+  }
+  function graph(canvas,f,s,curve,kind){
+    const view=context(canvas);if(!view)return;
+    const {c,w,h}=view;
+    const time=kind==='time',signed=kind==='signed',negative=signed&&f.roundTrip;
+    const max=time?f.totalTime:Math.min(1,Math.ceil(f.peak*100-1e-8)/100);
+    const min=negative?-max:0;
+    const a=(max>=10000||max<.1?55:max>=1000?45:negative?49:41),b=w-(f.totalTime>=1000?22:17),top=14,bot=h-28;
+    const x=t=>a+(b-a)*t/f.totalTime,y=v=>bot-(bot-top)*(v-min)/(max-min);
+    const value=p=>time?p.tau:signed?p.v:Math.abs(p.v);
+    boxes.set(canvas,{a,b});
+    for(let i=0;i<=4;i++){
+      const v=min+i*(max-min)/4;
+      line(c,a,y(v),b,y(v),i===2&&negative?'#778ba6':grid,i===2&&negative?1.3:1);
+      text(c,number(v),a-8,y(v),label,12,450,'right');
+    }
+    ticks(c,a,b,f.totalTime,bot+16);
+    for(const seg of f.segments.slice(1))line(c,x(seg.t),top,x(seg.t),bot,seg.leg&&seg.label==='Accelerating'?'#8da3bb88':'#43516b',1,[3,4]);
+    const px=x(s.t);
+    if(time)line(c,a,bot,b,top,blue,1.6,[5,4]);
+    path(c,curve,p=>x(p.t),p=>y(value(p)),mint,2.1,.47);
+    c.save();c.beginPath();c.rect(a-1,top-3,px-a+1,bot-top+6);c.clip();
+    path(c,curve,p=>x(p.t),p=>y(value(p)),mint,2.4);c.restore();
+    line(c,px,top,px,bot,'#d5e8fd9e',1.15,[3,3]);
+    if(time)dot(c,px,y(s.t),blue);
+    dot(c,px,y(value(s)),mint);
+  }
+  function spacetime(canvas,f,s,snap,curve){
+    const view=context(canvas);if(!view)return;
+    const {c,w,h}=view;
+    const a=f.totalTime<1000?62:72,b=w-25,top=33,bot=h-28;
+    const x=u=>a+(b-a)*u/f.distance,y=t=>bot-(bot-top)*t/f.totalTime;
+    boxes.set(canvas,{a:bot,b:top,vertical:true});
+    for(let i=0;i<=4;i++){
+      const t=i*f.totalTime/4,yy=y(t),xx=x(i*f.distance/4);
+      line(c,a,yy,b,yy,grid);
+      text(c,number(t),a-8,yy,label,12,450,'right');
+      if(i>0&&i<4)line(c,xx,top,xx,bot,grid);
+    }
+    ticks(c,a,b,f.distance,bot+16);
+    c.save();c.translate(9,(bot+top)/2);c.rotate(-Math.PI/2);text(c,'Earth time (yr)',0,0,label,12.5);c.restore();
+    text(c,'Earth',a,13,blue,12,600);text(c,'Destination',b+17,13,'#e8d4ac',12,600,'right');
+    line(c,a,top,a,bot,'#6894be',1.5);line(c,b,top,b,bot,'#998363',1.5);
+    path(c,curve,p=>x(p.x),p=>y(p.t),mint,2.5,.52);
+    const sy=y(s.t),sx=x(s.x);
+    c.save();c.beginPath();c.rect(a-5,sy,b-a+10,bot-sy+3);c.clip();
+    path(c,curve,p=>x(p.x),p=>y(p.t),mint,2.9);c.restore();
+    const e=y(snap.earth.time),d=y(snap.destination.time);
+    line(c,a,e,b,d,gold,2.05);line(c,a,sy,b,sy,blue,2,[6,5]);
+    dot(c,a,sy,blue,4);dot(c,a,e,gold,3.4);dot(c,b,d,gold,3.4);
+    dot(c,sx,sy,mint,5.6);circle(c,sx,sy,2.4,white);
+  }
+  function fraction(canvas,event){
+    const area=boxes.get(canvas);if(!area)return null;
+    const {a,b,vertical}=area,rect=canvas.getBoundingClientRect();
+    const pos=vertical?event.clientY-rect.top:event.clientX-rect.left;
+    return Math.max(0,Math.min(1,(pos-a)/(b-a)));
+  }
+  return {points,graph,spacetime,fraction};
+})();
+
+</script>
+<script>
+'use strict';
+(()=>{
+  const $=id=>document.getElementById(id),q=selector=>document.querySelector(selector);
+  const put=(id,value)=>{const e=$(id);if(e.textContent!==String(value))e.textContent=value;};
+  const pressed=(el,flag)=>el.setAttribute('aria-pressed',String(flag));
+  const show=(id,flag)=>{$(id).hidden=!flag;};
+  const fmt=(n,d=3)=>(Math.abs(n)<.5*10**(-d)?0:n).toFixed(d);
+  const yr=n=>fmt(n)+' yr',ly=n=>fmt(n)+' ly',speed=n=>fmt(Math.abs(n))+'c';
+  // Capture the unmodified page before drawing any values or starting playback.
+  const original='<!doctype html>\n'+document.documentElement.outerHTML;
+  $('download').href=URL.createObjectURL(new Blob([original],{type:'text/html;charset=utf-8'}));
+  const standard={distance:4,speed:.9,acceleration:1,braking:1,roundTrip:false};
+  const presets={default:standard,slow:{...standard,distance:1,speed:.1},cruise:{...standard,distance:10},twins:{...standard,roundTrip:true}};
+  const fields=['distance','speed','acceleration','braking'];
+  const names={distance:'Distance',speed:'Speed limit',acceleration:'Acceleration',braking:'Braking strength'};
+  const phaseNames={Accelerating:'Accelerate',Cruising:'Cruise',Braking:'Brake'};
+  const colours={Accelerating:'#60e2ca',Cruising:'#8bbdff',Braking:'#ffc17c'};
+  const tabs=[...document.querySelectorAll('[data-view]')],frames=[...document.querySelectorAll('[data-frame]')];
+  const phone=matchMedia('(max-width:820px)');
+  let settings={...standard},flight,scale,curve,intervals=[];
+  let view='journey',frame='both',signed=false;
+  let current=0,playing=false,anchor=0,epoch=0,raf=0;
+
+  function controls(){
+    const linked=$('linked').checked;
+    for(const key of fields){
+      const input=$(key),range=$(key+'Range');
+      input.value=key==='speed'?fmt(settings[key]):String(settings[key]);range.value=settings[key];
+      range.style.setProperty('--pct',(settings[key]-Number(range.min))/(range.max-range.min)*100+'%');
+      input.disabled=range.disabled=key==='braking'&&linked;
+      input.removeAttribute('aria-invalid');
+    }
+    show('validation',false);
+    pressed($('return'),settings.roundTrip);pressed($('oneway'),!settings.roundTrip);
+    $('preset').value=Object.keys(presets).find(k=>Object.keys(standard).every(p=>presets[k][p]===settings[p]))||'custom';
+    put('planChip',settings.distance+' ly · '+settings.speed+'c'+(settings.roundTrip?' · Return':''));
+  }
+  function setPlan(patch){
+    const next={...settings,...patch};
+    if($('linked').checked)next.braking=next.acceleration;
+    if(Object.keys(next).every(k=>next[k]===settings[k])){controls();return;}
+    settings=next;rebuild();
+  }
+  for(const key of fields){
+    const input=$(key),range=$(key+'Range');
+    range.oninput=()=>setPlan({[key]:range.valueAsNumber});
+    input.oninput=()=>{
+      const valid=input.value!==''&&input.validity.valid;
+      input.setAttribute('aria-invalid',String(!valid));show('validation',!valid);
+      if(!valid)put('validation',names[key]+' must be between '+input.min+' and '+input.max+' in steps of '+input.step+'.');
+    };
+    input.onkeydown=e=>{
+      if(e.key==='Enter')input.blur();
+      if(e.key==='Escape'){controls();input.blur();}
+    };
+    input.onchange=()=>{
+      if(!input.validity.valid||input.value===''){
+        controls();
+        put('validation',names[key]+' was unchanged. Use '+input.min+' to '+input.max+' in steps of '+input.step+'.');
+        show('validation',true);return;
+      }
+      setPlan({[key]:input.valueAsNumber});
+    };
+    input.onblur=()=>{if(!input.value||!input.validity.valid)controls();};
+  }
+  $('linked').onchange=()=>setPlan({});
+  $('oneway').onclick=()=>setPlan({roundTrip:false});$('return').onclick=()=>setPlan({roundTrip:true});
+  $('preset').onchange=()=>{
+    const choice=presets[$('preset').value];if(!choice)return;
+    $('linked').checked=true;settings={...choice};rebuild();
+  };
+  function rebuild(){
+    stop();current=0;flight=SR.plan(settings);curve=Plots.points(flight);controls();
+    const endEarth=yr(flight.totalTime),endShip=yr(flight.totalShipTime),peak=speed(flight.peak);
+    put('peak',peak);put('endEarth',endEarth);put('endShip',endShip);
+    q('.lab').dataset.forecast='Forecast · Peak '+peak+' · Earth '+endEarth+' · Ship '+endShip;
+    q('.clocks').classList.toggle('long',flight.totalTime>=100);
+    const short='The rocket needs room to stop. It peaks at '+peak+' and starts braking straight away.';
+    for(const id of ['limitNote','mobileLimit']){put(id,short);show(id,flight.limited);}
+    const coast=flight.segments.some(s=>s.label==='Cruising');
+    $('inspectCruise').disabled=!coast;
+    $('inspectCruise').title=coast?'Jump to the middle of outbound cruise':'There is no cruise phase on this flight';
+    show('inspectReturn',flight.roundTrip);put('inspectArrival',flight.roundTrip?'Reunion':'Arrival');
+    configureScale();
+  }
+  function configureScale(){
+    const factor=Number($('playSpeed').value);
+    scale=SR.timeScale(flight,$('mode').value,factor);
+    anchor=current;epoch=performance.now();
+    const word=scale.ship?'ship':'Earth',fit=$('mode').value==='fit';
+    put('scaleText',fit?40/factor+' s per flight':scale.rate+' '+word+' yr / real s');
+    $('scaleText').title=fit?'A full trip takes '+40/factor+' real seconds.':'Each real second advances the '+word+' clock by '+scale.rate+' simulated '+(scale.rate===1?'year.':'years.');
+    put('timeBasis',scale.ship?'Ship timeline':'Earth timeline');put('total',fmt(scale.duration));
+    $('segments').replaceChildren();$('phaseLabels').replaceChildren();
+    intervals=flight.segments.map(seg=>{
+      const begin=scale.ship?seg.tau:seg.t,end=scale.ship?seg.endTau:seg.end;
+      const track=document.createElement('span'),label=document.createElement('span');
+      const full=(flight.roundTrip?(seg.leg?'Homeward · ':'Outbound · '):'')+seg.label+' · '+fmt(end-begin)+' '+word+' yr';
+      for(const node of [track,label]){
+        node.style.flex='0 0 '+100*(end-begin)/scale.duration+'%';
+        node.style.setProperty('--phase',colours[seg.label]);
+      }
+      label.title=full;label.setAttribute('aria-label',full);
+      $('segments').append(track);$('phaseLabels').append(label);
+      return {begin,end,seg,track,label};
+    });
+    sizeLabels();render();
+  }
+  function sizeLabels(){
+    for(const {label,seg} of intervals){
+      const width=label.clientWidth,word=phaseNames[seg.label],brief=seg.label==='Accelerating'?'Accel':word;
+      label.textContent=width>word.length*7.4+8?word:width>brief.length*7+5?brief:'';
+    }
+  }
+  function updateTimeline(s){
+    const t=scale.ship?s.tau:current;
+    put('elapsed',fmt(t));$('scrub').value=Math.round(t/scale.duration*Number($('scrub').max));
+    $('scrub').setAttribute('aria-valuetext',yr(t)+' of '+yr(scale.duration)+(scale.ship?' on the ship':' on Earth'));
+    for(const {begin,end,label,track} of intervals){
+      track.style.setProperty('--fill',Math.max(0,Math.min(1,(t-begin)/(end-begin)))*100+'%');
+      label.classList.toggle('here',t>=begin&&t<end);
+    }
+    put('playLabel',playing?'Pause':current>=flight.totalTime?'Replay':'Play');
+    $('playIcon').setAttribute('href',playing?'#i-pause':'#i-play');
+  }
+  function stop(){playing=false;cancelAnimationFrame(raf);}
+  function tick(stamp){
+    if(!playing)return;
+    current=scale.advance(anchor,(stamp-epoch)/1000);
+    if(current>=flight.totalTime)stop();else raf=requestAnimationFrame(tick);
+    render();
+  }
+  function togglePlay(){
+    if(playing)stop();
+    else{
+      if(current>=flight.totalTime)current=0;
+      playing=true;epoch=performance.now();anchor=current;raf=requestAnimationFrame(tick);
+    }
+    render();
+  }
+  function seek(t,announce=false){
+    stop();current=Math.max(0,Math.min(flight.totalTime,t));render();
+    if(announce)put('announcement',$('phase').textContent+'. Earth '+$('earthClock').textContent+' years, ship '+$('shipClock').textContent+' years.');
+  }
+  function jump(label,leg){
+    const seg=flight.segments.find(s=>s.label===label&&s.leg===leg);
+    if(seg)seek((seg.t+seg.end)/2,true);
+  }
+  $('mode').onchange=$('playSpeed').onchange=configureScale;
+  $('play').onclick=togglePlay;$('reset').onclick=()=>seek(0,true);
+  $('scrub').onpointerdown=()=>{stop();render();};
+  $('scrub').oninput=()=>seek(scale.earthTime($('scrub').valueAsNumber/Number($('scrub').max)*scale.duration));
+  $('scrub').onkeydown=e=>{
+    if(!['ArrowLeft','ArrowRight','ArrowDown','ArrowUp'].includes(e.key))return;
+    e.preventDefault();const sign=['ArrowLeft','ArrowDown'].includes(e.key)?-1:1;
+    seek(scale.earthTime(scale.coordinate(current)+sign*scale.duration/(e.shiftKey?1000:100)));
+  };
+  $('inspectCruise').onclick=()=>jump('Cruising',0);$('inspectBrake').onclick=()=>jump('Braking',0);
+  $('inspectReturn').onclick=()=>jump('Accelerating',1);$('inspectArrival').onclick=()=>seek(flight.totalTime,true);
+  for(const id of ['speedGraph','timeGraph','diagram']){
+    const canvas=$(id);
+    function inspect(e){const f=Plots.fraction(canvas,e);if(f!==null)seek(f*flight.totalTime);}
+    canvas.onpointerdown=e=>{
+      if(e.button!==0||!e.isPrimary)return;
+      if(e.pointerType!=='touch')canvas.setPointerCapture(e.pointerId);
+      inspect(e);
+    };
+    canvas.onpointermove=e=>{if(e.buttons===1&&canvas.hasPointerCapture(e.pointerId))inspect(e);};
+  }
+  document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing){stop();render();}});
+  function changeView(newView){
+    view=newView;
+    for(const b of tabs){
+      const active=b.dataset.view===view;
+      b.setAttribute('aria-selected',String(active));b.tabIndex=active?0:-1;show(b.dataset.view,active);
+    }
+    show('vectorControl',view==='journey');show('frameChoice',view==='frames');
+    show('diagramTag',view==='spacetime');show('journeyGraphs',view==='journey');render();
+  }
+  tabs.forEach((b,i)=>{
+    b.onclick=()=>changeView(b.dataset.view);
+    b.onkeydown=e=>{
+      const keys={Home:0,End:2,ArrowRight:(i+1)%3,ArrowLeft:(i+2)%3};
+      if(!(e.key in keys))return;
+      e.preventDefault();const target=tabs[keys[e.key]];target.focus();changeView(target.dataset.view);
+    };
+  });
+  frames.forEach(b=>b.onclick=()=>{
+    frame=b.dataset.frame;frames.forEach(other=>pressed(other,b===other));
+    show('trackEarth',frame!=='ship');show('trackShip',frame!=='earth');
+    $('frameTracks').classList.toggle('single',frame!=='both');render();
+  });
+  $('vectors').onchange=()=>{show('vectorLegend',$('vectors').checked);render();};
+  $('toggleGraphs').onclick=()=>{
+    const next=$('graphs').hidden;
+    $('toggleGraphs').setAttribute('aria-expanded',String(next));put('toggleGraphs',next?'Hide graphs':'Show graphs');show('graphs',next);render();
+  };
+  function switchGraph(useSigns){
+    signed=useSigns;pressed($('signed'),signed);pressed($('absolute'),!signed);
+    put('speedHeading',signed?'Velocity':'Speed');
+    put('speedLegend',signed?'v / c · Positive outbound, negative homeward':'Speed as a fraction of c');
+    $('speedGraph').setAttribute('aria-label',(signed?'Signed velocity':'Speed')+' against Earth time');render();
+  }
+  $('absolute').onclick=()=>switchGraph(false);$('signed').onclick=()=>switchGraph(true);
+  $('guideOpen').onclick=()=>{stop();render();$('guide').showModal();};
+  $('guideClose').onclick=()=>$('guide').close();
+  $('guide').onclick=e=>{
+    if(e.target!==$('guide'))return;
+    const r=$('guide').getBoundingClientRect();
+    if(e.clientY<r.top||e.clientY>r.bottom||e.clientX<r.left||e.clientX>r.right)$('guide').close();
+  };
+  function journey(s,ready,done){
+    const v=s.v,alpha=ready?0:s.alpha;
+    Art.journey($('scene'),s,flight.distance,ready,$('vectors').checked);
+    const where=v<0?'Earth':'the destination',thrust=alpha<0?'Earth':'the destination';
+    let motion='Moving towards '+where+'. ';
+    if(ready)motion='The rocket starts at rest on Earth.';
+    else if(done)motion=flight.roundTrip?'Back at rest on Earth. Both clocks are together.':'At rest at the destination. The engines are off.';
+    else if(Math.abs(v)<1e-10)motion=(s.leg?'At rest at the turn. ':'Launching. ')+'Thrust points towards '+thrust+'.';
+    else if(alpha===0)motion+='Engines off.';
+    else if(alpha*v<0)motion+='Thrust points towards '+thrust+'.';
+    else motion='Motion and thrust both point towards '+where+'.';
+    put('motion',motion);
+    $('scene').setAttribute('aria-label',motion+' Distance from Earth '+ly(s.x)+'.');
+    put('velocity',speed(v));put('position',ly(s.x));put('felt',fmt(Math.abs(alpha),2)+'g');put('gamma',fmt(s.gamma));
+    if(!$('graphs').hidden){
+      Plots.graph($('speedGraph'),flight,s,curve,signed?'signed':'absolute');
+      Plots.graph($('timeGraph'),flight,s,curve,'time');
+    }
+    if(ready)return 'Press Play or drag the timeline. As the rocket gains speed, less time passes aboard for each second that passes on Earth.';
+    if(done)return flight.roundTrip?
+      'The clocks meet again. The traveller has aged '+yr(s.tau)+' and the person on Earth has aged '+yr(s.t)+'. Both can compare their clocks directly.':
+      'The destination clock is synchronised with Earth. It reads '+yr(s.t)+' as the crew arrive with '+yr(s.tau)+' on their clock.';
+    return 'At '+speed(v)+', the ship clock advances '+fmt(1/s.gamma)+' s per Earth-frame second. '+
+      (s.phase==='Braking'?'As the ship slows, the two clock rates get closer. The elapsed time difference remains.':
+       s.phase==='Cruising'?'With the engines off, the speed and the ratio of clock rates stay constant.':
+       'The crew always experience their own clock ticking normally.');
+  }
+  function frameView(s,snap){
+    if(frame!=='ship')Art.frame($('earthTrack'),s,flight.distance,false);
+    if(frame!=='earth')Art.frame($('shipTrack'),s,flight.distance,true);
+    put('earthSpan',ly(flight.distance));put('shipSpan',ly(snap.separation));
+    put('earthShipSeparation',ly(-snap.earth.xPrime));
+    put('fraction',fmt(100/s.gamma,1)+'%');put('frameGamma',fmt(s.gamma));put('frameSpeed','Speed '+speed(s.v));
+    $('earthTrack').setAttribute('aria-label','Earth frame. Rocket '+ly(s.x)+' from Earth along a route of '+ly(flight.distance)+'.');
+    $('shipTrack').setAttribute('aria-label','Instantaneous ship frame. Earth is '+ly(-snap.earth.xPrime)+' away and the destination is '+ly(snap.destination.xPrime)+' away.');
+    return Math.abs(s.v)<1e-9?'The rocket is at rest relative to Earth. Both frames give the same distance between Earth and the destination.':
+      'At '+speed(s.v)+', the crew measure '+ly(snap.separation)+' between Earth and the destination. Divide the Earth-frame distance of '+ly(flight.distance)+' by γ = '+fmt(s.gamma)+' to get this shorter distance.';
+  }
+  function spacetime(s,snap,ready,done){
+    Plots.spacetime($('diagram'),flight,s,snap,curve);
+    put('assignedClock',fmt(snap.earth.time));
+    put('earthNowEarth',yr(s.t));put('earthNowDest',yr(s.t));
+    put('shipNowEarth',yr(snap.earth.time));put('shipNowDest',yr(snap.destination.time));
+    const difference=snap.earth.time-s.t;
+    const offset=Math.abs(difference)<.0005?'The two frames agree on Earth’s clock to the precision shown.':
+      'The crew assign Earth a time '+yr(Math.abs(difference))+(difference<0?' earlier':' later')+' than Earth’s frame assigns to this event.';
+    put('simInsight',offset);
+    $('diagram').setAttribute('aria-label','Earth at left, destination at right. The ship is at '+ly(s.x)+' at Earth time '+yr(s.t)+'. '+offset);
+    if(ready||done)return 'Time runs upwards. The two lines of simultaneity coincide when the ship is at rest relative to Earth. The ship’s clock records the time along its own path.';
+    if(s.phase==='Cruising')return 'During cruise, the crew assign Earth’s clock '+fmt(1/s.gamma)+' s for each second aboard. Earth likewise assigns the moving ship a slower clock rate. The two frames disagree about which distant events happen together.';
+    if((!s.leg&&s.phase==='Braking')||(s.leg&&s.phase==='Accelerating'))
+      return 'As the rocket changes velocity far from Earth, the gold line sweeps rapidly up Earth’s worldline. The crew change which Earth event they call simultaneous. No physical clock jumps.';
+    return 'The gold line marks events simultaneous in the ship’s current frame. It tilts as the velocity changes. The dashed blue line shows events at the same Earth time.';
+  }
+  function render(){
+    const s=flight.at(current),ready=current===0&&!playing,done=current>=flight.totalTime,reunion=done&&flight.roundTrip;
+    const phase=ready?'Ready to launch':done?(reunion?'Reunited on Earth':'Arrived at destination'):
+      (flight.roundTrip?(s.leg?'Homeward · ':'Outbound · '):'')+s.phase;
+    put('phase',phase);$('statusDot').style.setProperty('--phase',colours[s.phase]||'#60e2ca');
+    put('earthClock',fmt(current));put('shipClock',fmt(s.tau));put('deltaClock',fmt(current-s.tau));
+    put('deltaTitle',reunion?'Age difference at reunion':'Time difference');
+    put('deltaDetail',reunion?'Traveller is younger':'Earth time − ship time');
+    q('.delta').classList.toggle('reunion',reunion);
+    Art.dial($('earthDial'),current,'#8bbdff');Art.dial($('shipDial'),s.tau,'#60e2ca');
+    updateTimeline(s);
+    const snap=SR.frameSnapshot(s,flight.distance);
+    put('insight',view==='journey'?journey(s,ready,done):view==='frames'?frameView(s,snap):spacetime(s,snap,ready,done));
+  }
+  function setLayout(){$('planner').open=!phone.matches;}
+  setLayout();phone.addEventListener('change',setLayout);
+  window.addEventListener('resize',()=>{sizeLabels();render();});
+  rebuild();
+})();
+
+</script>
+</body></html>
